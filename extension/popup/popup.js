@@ -1,7 +1,7 @@
 'use strict';
 /* Timemark: okienko rozszerzenia oraz widok listy w karcie (popup.html?view=page). */
 
-const { api, formatTime, timeAgo, siteOf, parseVideoUrl, pickBest, runInTab } = TM;
+const { api, formatTime, timeAgo, siteOf, parseVideoUrl, pickBest, runInTab, t, plural, LANG } = TM;
 const PARAMS = new URLSearchParams(location.search);
 const IS_PAGE = PARAMS.get('view') === 'page';
 const IS_FIREFOX = api.runtime.getURL('').startsWith('moz-extension:');
@@ -104,6 +104,18 @@ function h(tag, props, ...kids) {
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
   return el;
+}
+
+/** Teksty z _locales w statycznym HTML: data-i18n (treść), data-i18n-label (title i aria-label), data-i18n-aria, data-i18n-placeholder. */
+function localize() {
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-label]')) {
+    el.title = t(el.dataset.i18nLabel);
+    el.setAttribute('aria-label', el.title);
+  }
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) el.placeholder = t(el.dataset.i18nPlaceholder);
 }
 
 function keyChips(shortcut) {
@@ -220,7 +232,7 @@ function rowFor(e) {
     h(
       'span',
       { class: 'row-tc' },
-      e.live ? h('span', { class: 'live', text: 'Na żywo' }) : h('span', { class: 'tc', text: formatTime(e.time) }),
+      e.live ? h('span', { class: 'live', text: t('live') }) : h('span', { class: 'tc', text: formatTime(e.time) }),
       !e.live && e.duration ? h('span', { class: 'tc-of', text: '/ ' + formatTime(e.duration) }) : null
     ),
     h('span', { class: 'row-title', text: e.title || e.site }),
@@ -231,11 +243,11 @@ function rowFor(e) {
         ? h('img', { class: 'fav', src: e.favicon, alt: '', referrerpolicy: 'no-referrer', onerror: (ev) => ev.target.remove() })
         : null,
       h('span', { class: 'row-site', text: e.site }),
-      h('span', { class: 'row-ago', text: timeAgo(e.updatedAt), title: new Date(e.updatedAt).toLocaleString('pl-PL') })
+      h('span', { class: 'row-ago', text: timeAgo(e.updatedAt), title: new Date(e.updatedAt).toLocaleString(LANG) })
     )
   );
 
-  const action = e.live ? 'Otwórz transmisję' : `Wróć do ${formatTime(e.time)}`;
+  const action = e.live ? t('openStream') : t('resumeAt', formatTime(e.time));
   const openLabel = `${action}: ${e.title || e.site}`;
   const rowOf = (ev) => ev.currentTarget.closest('.row');
   return h(
@@ -245,11 +257,11 @@ function rowFor(e) {
     h(
       'div',
       { class: 'row-actions' },
-      iconButton('link', 'Kopiuj link z czasem', () => copyEntryLink(e)),
+      iconButton('link', t('copyLink'), () => copyEntryLink(e)),
       e.status === 'done'
-        ? iconButton('undo', 'Przywróć do oglądanych', (ev) => setStatus(e, 'watching', rowOf(ev)))
-        : iconButton('check', 'Oznacz jako obejrzane', (ev) => setStatus(e, 'done', rowOf(ev))),
-      iconButton('trash', 'Usuń z listy', (ev) => removeEntry(e, rowOf(ev)), 'is-danger')
+        ? iconButton('undo', t('moveToWatching'), (ev) => setStatus(e, 'watching', rowOf(ev)))
+        : iconButton('check', t('markWatched'), (ev) => setStatus(e, 'done', rowOf(ev))),
+      iconButton('trash', t('remove'), (ev) => removeEntry(e, rowOf(ev)), 'is-danger')
     )
   );
 }
@@ -262,8 +274,8 @@ function renderList() {
   $('countDone').textContent = done.length;
 
   let items = state.filter === 'done' ? done : watching;
-  const q = state.query.trim().toLocaleLowerCase('pl');
-  if (q) items = items.filter((e) => `${e.title} ${e.site}`.toLocaleLowerCase('pl').includes(q));
+  const q = state.query.trim().toLocaleLowerCase(LANG);
+  if (q) items = items.filter((e) => `${e.title} ${e.site}`.toLocaleLowerCase(LANG).includes(q));
 
   const active = document.activeElement;
   const focusedId = active && active.closest && $('list').contains(active) ? active.closest('.row')?.dataset.id : null;
@@ -292,30 +304,28 @@ function renderEmpty(count, q) {
 
   if (q) {
     return void box.replaceChildren(
-      h('h2', { text: `Brak wyników dla: ${state.query.trim()}` }),
-      h('p', { text: 'Szukam w tytułach i adresach stron.' })
+      h('h2', { text: t('noResults', state.query.trim()) }),
+      h('p', { text: t('noResultsHint') })
     );
   }
   if (state.filter === 'done') {
     return void box.replaceChildren(
-      h('h2', { text: 'Nic tu jeszcze nie ma' }),
-      h('p', { text: 'Tu trafią nagrania oznaczone jako obejrzane. Moment zapisany pod sam koniec nagrania przenosi się tu sam.' })
+      h('h2', { text: t('doneEmpty') }),
+      h('p', { text: t('doneEmptyText') })
     );
   }
 
   const ways = [
-    IS_PAGE
-      ? ['bookmark', 'Kliknij ikonę Timemark na pasku przeglądarki i zapisz moment.']
-      : ['bookmark', 'Kliknij przycisk Zapisz moment powyżej.'],
-    ['pointer', 'Kliknij stronę prawym przyciskiem myszy i wybierz Zapisz moment oglądania.'],
-    IS_FIREFOX ? ['tab', 'Kliknij kartę prawym przyciskiem i wybierz Zapisz moment oglądania.'] : null,
-    state.shortcut ? ['keyboard', h('span', null, 'Skrót ', ...keyChips(state.shortcut).flatMap((k, i) => (i ? [' ', k] : [k])))] : null,
+    ['bookmark', t(IS_PAGE ? 'wayIcon' : 'wayButton')],
+    ['pointer', t('wayMenu')],
+    IS_FIREFOX ? ['tab', t('wayTab')] : null,
+    state.shortcut ? ['keyboard', h('span', null, t('wayShortcut') + ' ', ...keyChips(state.shortcut).flatMap((k, i) => (i ? [' ', k] : [k])))] : null,
   ].filter(Boolean);
 
   box.replaceChildren(
     h('img', { class: 'empty-art', src: '../assets/empty.webp', alt: '', decoding: 'async' }),
-    h('h2', { text: 'Tu pojawią się zapisane momenty' }),
-    h('p', { text: 'Na dowolnej stronie z nagraniem użyj jednego z tych sposobów:' }),
+    h('h2', { text: t('emptyTitle') }),
+    h('p', { text: t('emptyText') }),
     h('ul', null, ...ways.map(([ic, content]) => h('li', null, icon(ic), h('span', null, content))))
   );
 }
@@ -331,7 +341,7 @@ async function setStatus(e, status, row) {
   const previous = e.status;
   await collapse(row);
   await send({ type: 'update', id: e.id, patch: { status } });
-  showSnack(status === 'done' ? 'Przeniesiono do obejrzanych' : 'Przywrócono do oglądanych', () =>
+  showSnack(t(status === 'done' ? 'movedToWatched' : 'movedToWatching'), () =>
     send({ type: 'update', id: e.id, patch: { status: previous } })
   );
 }
@@ -339,16 +349,17 @@ async function setStatus(e, status, row) {
 async function removeEntry(e, row) {
   await collapse(row);
   const res = await send({ type: 'delete', id: e.id });
-  if (res && res.ok) showSnack('Usunięto z listy', () => send({ type: 'restore', entry: res.entry, thumb: res.thumb }));
+  if (res && res.ok) showSnack(t('removed'), () => send({ type: 'restore', entry: res.entry, thumb: res.thumb }));
   else renderList();
 }
 
 async function copyEntryLink(e) {
   const link = TM_SHARE.linkFor(e);
   const hint = TM_SHARE.needsHint(e);
-  const ok = await copyText(hint ? `${link} (od ${formatTime(e.time)})` : link);
-  if (!ok) return showSnack('Nie udało się skopiować linku.');
-  showSnack(hint ? `Skopiowano link z dopiskiem od ${formatTime(e.time)}` : 'Skopiowano link z czasem');
+  const at = formatTime(e.time);
+  const ok = await copyText(hint ? `${link} (${t('from', at)})` : link);
+  if (!ok) return showSnack(t('copyFailed'));
+  showSnack(hint ? t('copiedWithHint', at) : t('copiedLink'));
 }
 
 let snackTimer = 0;
@@ -380,9 +391,9 @@ function showSnack(text, undo) {
 /* ---------- Udostępnianie ---------- */
 
 const HEADINGS = {
-  watching: 'Nagrania w trakcie oglądania',
-  done: 'Obejrzane nagrania',
-  all: 'Zapisane momenty',
+  watching: t('headingWatching'),
+  done: t('headingDone'),
+  all: t('headingAll'),
 };
 
 const share = { scope: 'watching' };
@@ -451,7 +462,7 @@ async function downloadHtml(scope) {
   const thumbs = Object.fromEntries(Object.entries(stored).map(([k, v]) => [k.slice(6), v]));
   const html = TM_SHARE.toHtml(list, thumbs, HEADINGS[scope], VERSION);
   const day = new Date().toISOString().slice(0, 10);
-  downloadFile(`timemark-${scope === 'all' ? 'lista' : scope === 'done' ? 'obejrzane' : 'w-trakcie'}-${day}.html`, html, 'text/html;charset=utf-8');
+  downloadFile(`timemark-${scope === 'all' ? 'list' : scope === 'done' ? 'watched' : 'in-progress'}-${day}.html`, html, 'text/html;charset=utf-8');
   return list.length;
 }
 
@@ -465,7 +476,7 @@ async function runShareAction(btn) {
     if (!IS_PAGE) return continueInPage('html');
     const n = await downloadHtml(share.scope);
     if (n) {
-      flashAction(btn, 'Pobrano stronę');
+      flashAction(btn, t('downloaded'));
       trackShare();
     }
     return;
@@ -473,7 +484,7 @@ async function runShareAction(btn) {
   const list = scopeEntries(share.scope);
   const text = act === 'md' ? TM_SHARE.toMarkdown(list, HEADINGS[share.scope]) : TM_SHARE.toText(list, HEADINGS[share.scope]);
   if (await copyText(text)) {
-    flashAction(btn, 'Skopiowano');
+    flashAction(btn, t('copied'));
     trackShare();
   }
 }
@@ -482,23 +493,23 @@ async function runShareAction(btn) {
 const trackShare = () => send({ type: 'track', event: 'share' }).catch(() => {});
 
 function importSummary(res) {
-  if (!res || !res.ok) return 'Nie udało się zaimportować listy.';
+  if (!res || !res.ok) return t('importFailed');
   const { added, skipped } = res;
-  if (!added && skipped) return 'Wszystkie nagrania z pliku są już na liście.';
-  if (!added) return 'W pliku nie było nagrań do dodania.';
-  const more = skipped ? `, ${skipped} już ${skipped === 1 ? 'było' : 'były'} na liście` : '';
-  return `Dodano ${TM_SHARE.countLabel(added)}${more}.`;
+  if (!added && skipped) return t('importAllKnown');
+  if (!added) return t('importNothing');
+  const text = t('importAdded', TM_SHARE.countLabel(added));
+  return skipped ? `${text} ${t('importSkipped', skipped)}` : text;
 }
 
 async function importFromFile(file) {
   if (!file) return;
-  if (file.size > 60 * 1024 * 1024) return showSnack('Ten plik jest za duży na listę z Timemark.');
+  if (file.size > 60 * 1024 * 1024) return showSnack(t('fileTooBig'));
   let list;
   try {
     list = TM_SHARE.parseImport(await file.text());
   } catch {
     $('shareSheet').close();
-    return showSnack('To nie jest lista z Timemark. Wybierz plik HTML pobrany z Timemark.');
+    return showSnack(t('notTimemark'));
   }
   const res = await send({ type: 'import', entries: list }).catch(() => null);
   $('shareSheet').close();
@@ -530,7 +541,7 @@ function bindShare() {
   for (const btn of document.querySelectorAll('.share-act')) {
     btn.prepend(h('span', { class: 'share-ico' }, icon(btn.dataset.icon)));
     if (!IS_PAGE && (btn.dataset.act === 'html' || btn.dataset.act === 'import')) {
-      btn.append(h('span', { class: 'share-trail', title: 'Otworzy się w karcie' }, icon('expand')));
+      btn.append(h('span', { class: 'share-trail', title: t('opensInTab') }, icon('expand')));
     }
     btn.addEventListener('click', () => runShareAction(btn));
   }
@@ -551,7 +562,7 @@ async function resumeShareFromParams() {
   if (act === 'html' && btn) {
     const n = await downloadHtml(share.scope);
     if (n) {
-      flashAction(btn, 'Pobrano stronę');
+      flashAction(btn, t('downloaded'));
       trackShare();
     }
   } else if (act === 'import' && btn) {
@@ -563,7 +574,7 @@ async function resumeShareFromParams() {
 
 const ACH = TM.ACHIEVEMENTS;
 const ach = { unlocked: {}, stats: null, seen: 0, highlightSince: 0, queue: [], popTimer: 0 };
-const dateShort = (t) => new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+const dateShort = (ts) => new Date(ts).toLocaleDateString(LANG, { day: 'numeric', month: 'short' });
 
 async function loadAchievements() {
   const got = await api.storage.local.get(['achievements', 'stats', 'achSeen']);
@@ -581,7 +592,7 @@ function renderAchBadge() {
   const hasNew = ACH.some((a) => ach.unlocked[a.id] > ach.seen);
   const btn = $('achBtn');
   btn.classList.toggle('has-new', hasNew);
-  const label = `Osiągnięcia: ${unlockedCount()} z ${ACH.length}${hasNew ? ', są nowe' : ''}`;
+  const label = t(hasNew ? 'achBadgeNew' : 'achBadge', unlockedCount(), ACH.length);
   btn.title = label;
   btn.setAttribute('aria-label', label);
   $('achCount').textContent = `${unlockedCount()}/${ACH.length}`;
@@ -592,11 +603,11 @@ function achItem(a) {
   const at = ach.unlocked[a.id];
   const progress = TM.achProgress(a, ach.stats);
   const state = at
-    ? h('span', { class: 'ach-state', text: dateShort(at), title: 'Odblokowano ' + new Date(at).toLocaleString('pl-PL') })
+    ? h('span', { class: 'ach-state', text: dateShort(at), title: t('unlockedAt', new Date(at).toLocaleString(LANG)) })
     : a.goal > 1
       ? h(
           'span',
-          { class: 'ach-state', title: `Postęp: ${progress} z ${a.goal}` },
+          { class: 'ach-state', title: t('progress', progress, a.goal) },
           `${progress}/${a.goal}`,
           h('span', { class: 'ach-meter', style: { '--p': (progress / a.goal).toFixed(3) } })
         )
@@ -613,7 +624,7 @@ function achItem(a) {
 function renderAchSheet() {
   const done = unlockedCount();
   $('achDone').textContent = done;
-  $('achTotal').textContent = `z ${ACH.length}`;
+  $('achTotal').textContent = t('ofTotal', ACH.length);
   $('achTrack').style.setProperty('--p', (done / ACH.length).toFixed(4));
   $('achList').replaceChildren(...ACH.map(achItem));
 }
@@ -691,16 +702,16 @@ function bindAchievements() {
 /* ---------- Monitor: nagranie w bieżącej karcie ---------- */
 
 const ERRORS = {
-  'no-media': 'Nie widzę tu nagrania. Włącz odtwarzacz i spróbuj ponownie.',
-  ad: 'Trwa reklama. Zapisz moment, gdy wróci nagranie.',
-  restricted: 'Ta strona nie pozwala odczytać czasu nagrania.',
+  'no-media': t('errNoMedia'),
+  ad: t('errAd'),
+  restricted: t('errRestricted'),
 };
 
 const EMPTY_COPY = {
-  loading: ['Sprawdzam kartę', ''],
-  none: ['Na tej karcie nic nie gra', 'Włącz wideo albo nagranie audio, a czas pojawi się tutaj.'],
-  restricted: ['Ta strona jest poza zasięgiem rozszerzeń', 'Przeglądarka nie pozwala odczytać stąd czasu nagrania.'],
-  permission: ['Brak dostępu do stron', 'Zezwól na dostęp, żeby odczytywać czas nagrań.'],
+  loading: [t('checkingTab'), ''],
+  none: [t('nothingPlaying'), t('nothingPlayingText')],
+  restricted: [t('restrictedTitle'), t('restrictedText')],
+  permission: [t('noAccessTitle'), t('noAccessText')],
 };
 
 async function hasHostAccess() {
@@ -754,7 +765,7 @@ function renderMonitor() {
   $('monSite').textContent = siteOf(url);
   setFavicon($('monFav'), state.tab.favIconUrl || meta.favicon);
   $('monTitle').textContent = meta.title || state.tab.title || '';
-  $('monTime').textContent = m.live ? 'Na żywo' : formatTime(m.time);
+  $('monTime').textContent = m.live ? t('live') : formatTime(m.time);
   $('monDur').textContent = !m.live && m.duration ? '/ ' + formatTime(m.duration) : '';
 
   const track = $('monTrack');
@@ -768,7 +779,7 @@ function renderMonitor() {
   const playState = m.live ? 'live' : m.paused ? 'pause' : 'play';
   const playEl = $('monPlay');
   patch(playEl, playState, () =>
-    playEl.replaceChildren(icon(playState), { live: 'Na żywo', pause: 'Pauza', play: 'Odtwarzanie' }[playState])
+    playEl.replaceChildren(icon(playState), t({ live: 'live', pause: 'paused', play: 'playing' }[playState]))
   );
 
   const info = parseVideoUrl(url);
@@ -776,7 +787,7 @@ function renderMonitor() {
   const justSaved = Date.now() < state.savedUntil;
 
   const btn = $('saveBtn');
-  const [btnIcon, btnLabel] = justSaved ? ['check', 'Zapisano'] : ['bookmark', saved ? 'Zaktualizuj moment' : 'Zapisz moment'];
+  const [btnIcon, btnLabel] = justSaved ? ['check', t('saved')] : ['bookmark', t(saved ? 'updateMoment' : 'saveMoment')];
   patch(btn, btnLabel, () => btn.replaceChildren(icon(btnIcon), btnLabel));
   btn.classList.toggle('is-done', justSaved);
   btn.disabled = status === 'ad' || state.saving || justSaved;
@@ -786,7 +797,7 @@ function renderMonitor() {
   if (status === 'ad') text = ERRORS.ad;
   else if (state.error) text = state.error;
   else if (saved && !justSaved) {
-    text = `Zapisane wcześniej: ${saved.live ? 'transmisja na żywo' : formatTime(saved.time)}, ${timeAgo(saved.updatedAt)}.`;
+    text = t('savedBefore', saved.live ? t('liveStream') : formatTime(saved.time), timeAgo(saved.updatedAt));
   }
   note.textContent = text;
   note.classList.toggle('is-error', !!state.error && status !== 'ad');
@@ -816,7 +827,7 @@ async function save() {
     mon.classList.add('is-saved');
     setTimeout(renderMonitor, 1850);
   } else {
-    state.error = ERRORS[res && res.reason] || 'Nie udało się zapisać. Spróbuj ponownie.';
+    state.error = ERRORS[res && res.reason] || t('saveFailed');
     clearTimeout(errorTimer);
     errorTimer = setTimeout(() => {
       state.error = '';
@@ -1005,7 +1016,8 @@ function bindControls() {
 }
 
 async function init() {
-  if (IS_PAGE) document.title = 'Timemark: zapisane momenty';
+  localize();
+  if (IS_PAGE) document.title = t('pageTitle');
   bindControls();
   bindShare();
   bindAchievements();

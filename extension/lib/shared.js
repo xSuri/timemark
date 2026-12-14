@@ -7,6 +7,13 @@
 
   const api = g.browser || g.chrome;
 
+  // Język z _locales, który wybrała przeglądarka (pl, en albo de); od niego zależą też daty i liczebniki.
+  const LANG = api.i18n.getMessage('lang') || 'en';
+  const t = (key, ...subs) => api.i18n.getMessage(key, subs.map(String)) || key;
+  const pluralRules = new Intl.PluralRules(LANG);
+  /** Liczba z rzeczownikiem w dobrej formie, np. plural('recordings', 3) daje "3 nagrania". */
+  const plural = (key, n) => api.i18n.getMessage(`${key}_${pluralRules.select(n)}`, [String(n)]) || t(`${key}_other`, n);
+
   // Parametry, które nie zmieniają tego, CO się ogląda (śledzenie, znaczniki czasu).
   const NOISE_PARAMS = /^(utm_.*|fbclid|gclid|dclid|msclkid|mc_.*|igsh|igshid|si|feature|ab_channel|pp|ref|ref_src|t|start|time_continue)$/i;
 
@@ -21,19 +28,19 @@
     return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
   }
 
-  const rtf = new Intl.RelativeTimeFormat('pl', { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
 
   function timeAgo(ts, now = Date.now()) {
     const diff = Math.round((ts - now) / 1000);
     const abs = Math.abs(diff);
-    if (abs < 45) return 'przed chwilą';
+    if (abs < 45) return t('justNow');
     if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute');
     if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
     if (abs < 86400 * 7) return rtf.format(Math.round(diff / 86400), 'day');
     const d = new Date(ts);
     const opts = { day: 'numeric', month: 'short' };
     if (d.getFullYear() !== new Date(now).getFullYear()) opts.year = 'numeric';
-    return d.toLocaleDateString('pl-PL', opts);
+    return d.toLocaleDateString(LANG, opts);
   }
 
   function siteOf(raw) {
@@ -156,7 +163,7 @@
     return { best, top };
   }
 
-  const PAGE_VERSION = 3; // musi się zgadzać z VERSION w inject/page.js
+  const PAGE_VERSION = 4; // musi się zgadzać z VERSION w inject/page.js
   const MISSING = '__timemark:missing';
 
   /**
@@ -193,21 +200,24 @@
 
   /* ---------- Osiągnięcia ---------- */
 
-  // stat: licznik w storage.local.stats, goal: ile trzeba, żeby odblokować.
+  // stat: licznik w storage.local.stats, goal: ile trzeba, żeby odblokować. Nazwy i opisy: ach_<id> w _locales.
   const ACHIEVEMENTS = [
-    { id: 'first-save', icon: 'bookmark', title: 'Pierwszy kadr', desc: 'Zapisz pierwszy moment.', stat: 'saves', goal: 1 },
-    { id: 'saves-10', icon: 'film', title: 'Kolekcjoner kadrów', desc: 'Zapisz 10 momentów.', stat: 'saves', goal: 10 },
-    { id: 'saves-50', icon: 'archive', title: 'Archiwista', desc: 'Zapisz 50 momentów.', stat: 'saves', goal: 50 },
-    { id: 'resume', icon: 'replay', title: 'Powrót na salę', desc: 'Wróć do nagrania z listy Timemark.', stat: 'resumes', goal: 1 },
-    { id: 'done-1', icon: 'flag', title: 'Napisy końcowe', desc: 'Obejrzyj nagranie do końca.', stat: 'done', goal: 1 },
-    { id: 'done-10', icon: 'trophy', title: 'Maratończyk', desc: 'Obejrzyj do końca 10 nagrań.', stat: 'done', goal: 10 },
-    { id: 'sites-5', icon: 'globe', title: 'Obieżyświat', desc: 'Zapisz momenty z 5 różnych stron.', stat: 'sites', goal: 5 },
-    { id: 'night', icon: 'moon', title: 'Nocny seans', desc: 'Zapisz moment między północą a czwartą rano.', stat: 'night', goal: 1 },
-    { id: 'long', icon: 'hourglass', title: 'Wersja reżyserska', desc: 'Zapisz moment po ponad dwóch godzinach nagrania.', stat: 'long', goal: 1 },
-    { id: 'live', icon: 'broadcast', title: 'Prosto z anteny', desc: 'Zapisz moment transmisji na żywo.', stat: 'live', goal: 1 },
-    { id: 'shortcut', icon: 'bolt', title: 'Szybka ręka', desc: 'Zapisz moment skrótem klawiszowym.', stat: 'shortcut', goal: 1 },
-    { id: 'share', icon: 'share', title: 'Pokaz dla znajomych', desc: 'Udostępnij listę jako tekst, Markdown albo stronę.', stat: 'shares', goal: 1 },
-  ];
+    { id: 'first-save', icon: 'bookmark', stat: 'saves', goal: 1 },
+    { id: 'saves-10', icon: 'film', stat: 'saves', goal: 10 },
+    { id: 'saves-50', icon: 'archive', stat: 'saves', goal: 50 },
+    { id: 'resume', icon: 'replay', stat: 'resumes', goal: 1 },
+    { id: 'done-1', icon: 'flag', stat: 'done', goal: 1 },
+    { id: 'done-10', icon: 'trophy', stat: 'done', goal: 10 },
+    { id: 'sites-5', icon: 'globe', stat: 'sites', goal: 5 },
+    { id: 'night', icon: 'moon', stat: 'night', goal: 1 },
+    { id: 'long', icon: 'hourglass', stat: 'long', goal: 1 },
+    { id: 'live', icon: 'broadcast', stat: 'live', goal: 1 },
+    { id: 'shortcut', icon: 'bolt', stat: 'shortcut', goal: 1 },
+    { id: 'share', icon: 'share', stat: 'shares', goal: 1 },
+  ].map((a) => {
+    const key = 'ach_' + a.id.replace(/-/g, '_');
+    return Object.assign(a, { title: t(key), desc: t(key + '_desc') });
+  });
 
   /** Postęp osiągnięcia: od 0 do goal. */
   function achProgress(a, stats) {
@@ -219,6 +229,9 @@
 
   g.TM = {
     api,
+    LANG,
+    t,
+    plural,
     formatTime,
     timeAgo,
     siteOf,

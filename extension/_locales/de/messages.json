@@ -1,0 +1,416 @@
+{
+  "lang": {
+    "message": "de"
+  },
+  "extDescription": {
+    "message": "Speichere mit einem Klick, wo du aufgehört hast, und schau später genau dort weiter. Für jede Seite mit Video oder Audio."
+  },
+  "actionTitle": {
+    "message": "Timemark: Moment speichern"
+  },
+  "cmdSave": {
+    "message": "Moment aus dem aktuellen Tab speichern"
+  },
+  "cmdOpen": {
+    "message": "Timemark-Liste öffnen"
+  },
+  "menuSave": {
+    "message": "Diesen Moment speichern"
+  },
+  "menuSaveAction": {
+    "message": "Moment aus diesem Tab speichern"
+  },
+  "openInTab": {
+    "message": "Liste in einem Tab öffnen"
+  },
+  "pageTitle": {
+    "message": "Timemark: gespeicherte Momente"
+  },
+  "lede": {
+    "message": "Momente, zu denen du zurückwillst"
+  },
+  "achievements": {
+    "message": "Erfolge"
+  },
+  "share": {
+    "message": "Teilen"
+  },
+  "shareList": {
+    "message": "Liste teilen"
+  },
+  "saveMoment": {
+    "message": "Moment speichern"
+  },
+  "updateMoment": {
+    "message": "Moment aktualisieren"
+  },
+  "saved": {
+    "message": "Gespeichert"
+  },
+  "checkingTab": {
+    "message": "Tab wird geprüft"
+  },
+  "grantAccess": {
+    "message": "Zugriff erlauben"
+  },
+  "listLabel": {
+    "message": "Liste"
+  },
+  "tabWatching": {
+    "message": "Weiterschauen"
+  },
+  "tabDone": {
+    "message": "Gesehen"
+  },
+  "scopeAll": {
+    "message": "Alle"
+  },
+  "search": {
+    "message": "Suchen"
+  },
+  "searchLabel": {
+    "message": "Gespeicherte Momente durchsuchen"
+  },
+  "authorOnGithub": {
+    "message": "xSuri auf GitHub"
+  },
+  "support": {
+    "message": "Unterstützen"
+  },
+  "supportSponsors": {
+    "message": "Auf GitHub Sponsors unterstützen"
+  },
+  "pageFoot": {
+    "message": "Timemark ist kostenlos, braucht kein Konto und sendet nichts. Wenn es dir Zeit spart, kannst du die Entwicklung unterstützen."
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "whichRecordings": {
+    "message": "Welche Aufnahmen"
+  },
+  "copyText": {
+    "message": "Als Text kopieren"
+  },
+  "copyTextDesc": {
+    "message": "Für eine Nachricht. Die Links öffnen jede Aufnahme an der gespeicherten Stelle."
+  },
+  "copyMd": {
+    "message": "Als Markdown kopieren"
+  },
+  "copyMdDesc": {
+    "message": "Für Notizen, Discord und GitHub."
+  },
+  "downloadPage": {
+    "message": "Liste als Seite herunterladen"
+  },
+  "downloadPageDesc": {
+    "message": "Eine HTML-Datei mit Vorschaubildern. Jeder kann sie öffnen, auch ohne die Erweiterung."
+  },
+  "importList": {
+    "message": "Liste aus Datei importieren"
+  },
+  "importListDesc": {
+    "message": "Fügt Aufnahmen aus einer Timemark-Seite hinzu. Deine gespeicherten Momente bleiben unverändert."
+  },
+  "opensInTab": {
+    "message": "Öffnet sich in einem Tab"
+  },
+  "ofTotal": {
+    "message": "von $1"
+  },
+  "newAchievement": {
+    "message": "Neuer Erfolg"
+  },
+  "newAchievements": {
+    "message": "Neue Erfolge"
+  },
+  "undo": {
+    "message": "Rückgängig"
+  },
+  "live": {
+    "message": "Live"
+  },
+  "liveStream": {
+    "message": "Livestream"
+  },
+  "paused": {
+    "message": "Pausiert"
+  },
+  "playing": {
+    "message": "Läuft"
+  },
+  "openStream": {
+    "message": "Stream öffnen"
+  },
+  "resumeAt": {
+    "message": "Weiter bei $1"
+  },
+  "copyLink": {
+    "message": "Link mit Zeitmarke kopieren"
+  },
+  "moveToWatching": {
+    "message": "Zurück zu Weiterschauen"
+  },
+  "markWatched": {
+    "message": "Als gesehen markieren"
+  },
+  "remove": {
+    "message": "Aus der Liste entfernen"
+  },
+  "noResults": {
+    "message": "Keine Treffer für: $1"
+  },
+  "noResultsHint": {
+    "message": "Gesucht wird in Titeln und Seitenadressen."
+  },
+  "doneEmpty": {
+    "message": "Hier ist noch nichts"
+  },
+  "doneEmptyText": {
+    "message": "Hier landen Aufnahmen, die du als gesehen markierst. Ein Moment, der ganz am Ende gespeichert wird, landet automatisch hier."
+  },
+  "emptyTitle": {
+    "message": "Hier erscheinen deine gespeicherten Momente"
+  },
+  "emptyText": {
+    "message": "Auf jeder Seite mit einer Aufnahme geht das so:"
+  },
+  "wayIcon": {
+    "message": "Klicke auf das Timemark-Symbol in der Symbolleiste und speichere den Moment."
+  },
+  "wayButton": {
+    "message": "Klicke oben auf Moment speichern."
+  },
+  "wayMenu": {
+    "message": "Klicke mit der rechten Maustaste auf die Seite und wähle Diesen Moment speichern."
+  },
+  "wayTab": {
+    "message": "Klicke mit der rechten Maustaste auf den Tab und wähle Diesen Moment speichern."
+  },
+  "wayShortcut": {
+    "message": "Tastenkürzel"
+  },
+  "movedToWatched": {
+    "message": "Zu Gesehen verschoben"
+  },
+  "movedToWatching": {
+    "message": "Zurück in Weiterschauen"
+  },
+  "removed": {
+    "message": "Aus der Liste entfernt"
+  },
+  "copyFailed": {
+    "message": "Der Link konnte nicht kopiert werden."
+  },
+  "copiedLink": {
+    "message": "Link mit Zeitmarke kopiert"
+  },
+  "copiedWithHint": {
+    "message": "Link mit Hinweis kopiert: ab $1"
+  },
+  "headingWatching": {
+    "message": "Angefangene Aufnahmen"
+  },
+  "headingDone": {
+    "message": "Gesehene Aufnahmen"
+  },
+  "headingAll": {
+    "message": "Gespeicherte Momente"
+  },
+  "downloaded": {
+    "message": "Seite heruntergeladen"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "importFailed": {
+    "message": "Die Liste konnte nicht importiert werden."
+  },
+  "importAllKnown": {
+    "message": "Alle Aufnahmen aus der Datei sind schon in deiner Liste."
+  },
+  "importNothing": {
+    "message": "Die Datei enthielt keine Aufnahmen zum Hinzufügen."
+  },
+  "importAdded": {
+    "message": "$1 hinzugefügt."
+  },
+  "importSkipped": {
+    "message": "$1 übersprungen (schon in der Liste)."
+  },
+  "fileTooBig": {
+    "message": "Diese Datei ist zu groß für eine Timemark-Liste."
+  },
+  "notTimemark": {
+    "message": "Das ist keine Timemark-Liste. Wähle eine aus Timemark heruntergeladene HTML-Datei."
+  },
+  "achBadge": {
+    "message": "Erfolge: $1 von $2"
+  },
+  "achBadgeNew": {
+    "message": "Erfolge: $1 von $2, neue freigeschaltet"
+  },
+  "unlockedAt": {
+    "message": "Freigeschaltet am $1"
+  },
+  "progress": {
+    "message": "Fortschritt: $1 von $2"
+  },
+  "errNoMedia": {
+    "message": "Hier ist keine Aufnahme zu finden. Starte den Player und versuche es erneut."
+  },
+  "errAd": {
+    "message": "Gerade läuft Werbung. Speichere den Moment, wenn das Video weiterläuft."
+  },
+  "errRestricted": {
+    "message": "Diese Seite erlaubt kein Auslesen der Wiedergabezeit."
+  },
+  "saveFailed": {
+    "message": "Speichern fehlgeschlagen. Versuche es erneut."
+  },
+  "nothingPlaying": {
+    "message": "In diesem Tab läuft nichts"
+  },
+  "nothingPlayingText": {
+    "message": "Starte ein Video oder eine Audioaufnahme, dann erscheint die Zeit hier."
+  },
+  "restrictedTitle": {
+    "message": "Erweiterungen haben auf diese Seite keinen Zugriff"
+  },
+  "restrictedText": {
+    "message": "Der Browser erlaubt hier kein Auslesen der Wiedergabezeit."
+  },
+  "noAccessTitle": {
+    "message": "Kein Zugriff auf Webseiten"
+  },
+  "noAccessText": {
+    "message": "Erlaube den Zugriff, damit Timemark die Wiedergabezeit lesen kann."
+  },
+  "savedBefore": {
+    "message": "Schon gespeichert: $1, $2."
+  },
+  "justNow": {
+    "message": "gerade eben"
+  },
+  "from": {
+    "message": "ab $1"
+  },
+  "fromOf": {
+    "message": "ab $1 von $2"
+  },
+  "seekManually": {
+    "message": "manuell vorspulen"
+  },
+  "seekTo": {
+    "message": "spule zu $1"
+  },
+  "sharedOn": {
+    "message": "$1, geteilt am $2"
+  },
+  "pageFooter": {
+    "message": "Links zu YouTube, Vimeo, Twitch, Dailymotion und Netflix öffnen die Aufnahme an der gespeicherten Stelle. Auf anderen Seiten spulst du zur angegebenen Zeit vor. Gespeichert mit der Browsererweiterung Timemark, die diese Liste auch importieren kann."
+  },
+  "toastNoMedia": {
+    "message": "Keine Aufnahme gefunden"
+  },
+  "toastNoMediaDetail": {
+    "message": "Starte den Player und versuche es erneut."
+  },
+  "toastAd": {
+    "message": "Gerade läuft Werbung"
+  },
+  "toastAdDetail": {
+    "message": "Speichere den Moment, wenn das Video weiterläuft."
+  },
+  "toastSaved": {
+    "message": "Moment gespeichert"
+  },
+  "toastSavedDone": {
+    "message": "Als gesehen gespeichert"
+  },
+  "toastUpdated": {
+    "message": "Moment aktualisiert"
+  },
+  "toastResumed": {
+    "message": "Fortgesetzt bei"
+  },
+  "ach_first_save": {
+    "message": "Erstes Bild"
+  },
+  "ach_first_save_desc": {
+    "message": "Speichere deinen ersten Moment."
+  },
+  "ach_saves_10": {
+    "message": "Bildersammler"
+  },
+  "ach_saves_10_desc": {
+    "message": "Speichere 10 Momente."
+  },
+  "ach_saves_50": {
+    "message": "Archivar"
+  },
+  "ach_saves_50_desc": {
+    "message": "Speichere 50 Momente."
+  },
+  "ach_resume": {
+    "message": "Zurück im Kinosessel"
+  },
+  "ach_resume_desc": {
+    "message": "Setze eine Aufnahme aus deiner Timemark-Liste fort."
+  },
+  "ach_done_1": {
+    "message": "Abspann"
+  },
+  "ach_done_1_desc": {
+    "message": "Schau eine Aufnahme bis zum Ende."
+  },
+  "ach_done_10": {
+    "message": "Marathonläufer"
+  },
+  "ach_done_10_desc": {
+    "message": "Schau 10 Aufnahmen bis zum Ende."
+  },
+  "ach_sites_5": {
+    "message": "Weltenbummler"
+  },
+  "ach_sites_5_desc": {
+    "message": "Speichere Momente von 5 verschiedenen Seiten."
+  },
+  "ach_night": {
+    "message": "Spätvorstellung"
+  },
+  "ach_night_desc": {
+    "message": "Speichere einen Moment zwischen Mitternacht und 4 Uhr morgens."
+  },
+  "ach_long": {
+    "message": "Director's Cut"
+  },
+  "ach_long_desc": {
+    "message": "Speichere einen Moment nach über zwei Stunden einer Aufnahme."
+  },
+  "ach_live": {
+    "message": "Live auf Sendung"
+  },
+  "ach_live_desc": {
+    "message": "Speichere einen Moment aus einem Livestream."
+  },
+  "ach_shortcut": {
+    "message": "Schnelle Hand"
+  },
+  "ach_shortcut_desc": {
+    "message": "Speichere einen Moment mit dem Tastenkürzel."
+  },
+  "ach_share": {
+    "message": "Vorführung für Freunde"
+  },
+  "ach_share_desc": {
+    "message": "Teile deine Liste als Text, Markdown oder Seite."
+  },
+  "recordings_one": {
+    "message": "$1 Aufnahme"
+  },
+  "recordings_other": {
+    "message": "$1 Aufnahmen"
+  }
+}

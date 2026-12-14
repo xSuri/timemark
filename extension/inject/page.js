@@ -4,7 +4,7 @@
  * Style ustawiane są przez CSSOM (element.style), więc CSP strony ich nie blokuje.
  */
 (() => {
-  const VERSION = 3; // podbij razem z PAGE_VERSION w lib/shared.js, gdy zmienia się ten plik
+  const VERSION = 4; // podbij razem z PAGE_VERSION w lib/shared.js, gdy zmienia się ten plik
   if (globalThis.__timemark && globalThis.__timemark.v === VERSION) return;
 
   const FONT_UI = '"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif';
@@ -20,6 +20,8 @@
     alert: '#FF8D72',
   };
   const LIVE_DURATION = 1e7; // strumienie na żywo raportują ogromny czas trwania
+  const i18n = (globalThis.browser || globalThis.chrome).i18n;
+  const t = (key) => i18n.getMessage(key) || key;
 
   const isYouTube = () => /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
   const adShowing = () => isYouTube() && !!document.querySelector('.html5-video-player.ad-showing');
@@ -183,7 +185,7 @@
               return resolve({ ok: false });
             }
             if (opts.toast !== false) {
-              toast({ tone: 'ok', label: 'Wznowiono od', time: target, duration: pick.el.duration, achievements });
+              toast({ tone: 'ok', label: t('toastResumed'), time: target, duration: pick.el.duration, achievements });
             } else announce();
             return resolve({ ok: true });
           }
@@ -268,7 +270,8 @@
       const achievements = Array.isArray(p.achievements) ? p.achievements.filter((x) => x && x.title).slice(0, 3) : [];
       // Samo osiągnięcie (np. po wznowieniu bez przewijania): medal zamiast głowicy.
       const onlyAchievement = !p.label && achievements.length > 0;
-      if (onlyAchievement) p = Object.assign({}, p, { label: achievements.length > 1 ? 'Nowe osiągnięcia' : 'Nowe osiągnięcie' });
+      const newLabel = t(achievements.length > 1 ? 'newAchievements' : 'newAchievement');
+      if (onlyAchievement) p = Object.assign({}, p, { label: newLabel });
       const card = styled('div', {
         display: 'flex',
         gap: '12px',
@@ -313,7 +316,7 @@
               'font-variant-numeric': 'tabular-nums',
               color: p.live ? C.marker : C.warm,
             },
-            p.live ? 'Na żywo' : fmt(p.time)
+            p.live ? t('live') : fmt(p.time)
           )
         );
         if (p.duration && !p.live) {
@@ -393,7 +396,7 @@
         medal.style.setProperty('margin-top', '0');
         const text = styled('div', { 'min-width': '0', color: C.mute });
         text.append(
-          document.createTextNode(achievements.length > 1 ? 'Nowe osiągnięcia: ' : 'Nowe osiągnięcie: '),
+          document.createTextNode(newLabel + ': '),
           styled('span', { color: C.warm, 'font-weight': '600' }, achievements.map((x) => x.title).join(', '))
         );
         row.append(medal, text);

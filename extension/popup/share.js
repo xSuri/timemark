@@ -5,27 +5,19 @@
 (function (g) {
   'use strict';
 
-  const { formatTime, buildResumeUrl } = g.TM;
+  const { formatTime, buildResumeUrl, t, plural, LANG } = g.TM;
 
   // Serwisy, które przyjmują czas w adresie (?t=), więc link sam otwiera właściwą chwilę.
   const URL_TIME = new Set(['youtube', 'vimeo', 'twitch', 'dailymotion', 'netflix']);
 
-  function plural(n, one, few, many) {
-    const n10 = n % 10;
-    const n100 = n % 100;
-    if (n === 1) return one;
-    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
-    return many;
-  }
-
-  const countLabel = (n) => `${n} ${plural(n, 'nagranie', 'nagrania', 'nagrań')}`;
+  const countLabel = (n) => plural('recordings', n);
   const linkFor = (e) => buildResumeUrl(e.url, e.live ? 0 : e.time);
   const hasUrlTime = (e) => URL_TIME.has(e.platform) && !e.live && e.time >= 1;
   const needsHint = (e) => !e.live && e.time >= 1 && !hasUrlTime(e);
 
   function position(e) {
-    if (e.live) return 'transmisja na żywo';
-    return e.duration ? `od ${formatTime(e.time)} z ${formatTime(e.duration)}` : `od ${formatTime(e.time)}`;
+    if (e.live) return t('liveStream');
+    return e.duration ? t('fromOf', formatTime(e.time), formatTime(e.duration)) : t('from', formatTime(e.time));
   }
 
   /* ---------- Wiadomość ---------- */
@@ -34,7 +26,7 @@
     const lines = [heading, ''];
     entries.forEach((e, i) => {
       lines.push(`${i + 1}. ${e.title}`);
-      lines.push(`   ${position(e)}, ${e.site}${needsHint(e) ? ' (przewiń ręcznie)' : ''}`);
+      lines.push(`   ${position(e)}, ${e.site}${needsHint(e) ? ` (${t('seekManually')})` : ''}`);
       lines.push(`   ${linkFor(e)}`);
       lines.push('');
     });
@@ -81,10 +73,10 @@ html{background:var(--night)}
 body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 var(--ui);-webkit-font-smoothing:antialiased;background:radial-gradient(30% 34% at 100% 0%,rgba(255,180,70,.34),transparent 72%),conic-gradient(from 196deg at 100% 0%,transparent 0deg,rgba(255,176,60,.2) 14deg,rgba(255,176,60,.12) 26deg,rgba(255,176,60,.05) 38deg,transparent 54deg),radial-gradient(50% 45% at 0% 100%,rgba(63,191,179,.1),transparent 70%),var(--night);background-attachment:fixed}
 main{max-width:820px;margin:0 auto;padding:52px 24px 64px}
 header{display:flex;align-items:center;gap:16px;margin-bottom:30px}
-header svg{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 18px rgba(255,160,30,.3))}
+header svg{width:52px;height:52px;flex:none}
 h1{margin:0;font:600 clamp(26px,4vw,34px)/1.1 var(--tc);letter-spacing:.01em}
 header p{margin:6px 0 0;color:var(--mute);font-size:14px}
-ol{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(12,32,38,.78),rgba(8,22,26,.86));box-shadow:inset 0 1px 0 rgba(255,236,200,.05),0 30px 60px -30px rgba(0,0,0,.85)}
+ol{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(12,32,38,.78),rgba(8,22,26,.86))}
 li+li{border-top:1px solid var(--line)}
 .card{display:grid;grid-template-columns:184px 1fr;gap:20px;padding:16px 20px;color:inherit;text-decoration:none;transition:background-color .14s}
 .card:hover{background:var(--glass)}
@@ -93,15 +85,15 @@ li+li{border-top:1px solid var(--line)}
 .shot{width:100%;height:100%;object-fit:cover;display:block}
 .ph{position:absolute;inset:0;display:grid;place-items:center}.ph img{width:24px;height:24px}
 .track{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(6,17,20,.6)}
-.track::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p)*100%);background:linear-gradient(90deg,#ff9416,#ffc54a);box-shadow:0 0 8px rgba(255,160,30,.7)}
-.track::after{content:"";position:absolute;bottom:0;left:calc(var(--p)*100%);width:2px;height:9px;border-radius:1px 1px 0 0;background:#ffc23d;box-shadow:0 0 6px rgba(255,168,38,.9);transform:translateX(-50%)}
+.track::before{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--p)*100%);background:linear-gradient(90deg,#ff9416,#ffc54a)}
+.track::after{content:"";position:absolute;bottom:0;left:calc(var(--p)*100%);width:2px;height:9px;border-radius:1px 1px 0 0;background:#ffc23d;transform:translateX(-50%)}
 .body{min-width:0;display:flex;flex-direction:column;gap:4px}
 .tc{display:flex;align-items:baseline;gap:8px;font-family:var(--tc);font-variant-numeric:tabular-nums}
 .tc b{font-size:26px;font-weight:600;font-stretch:semi-condensed;line-height:1;color:var(--warm)}
 .tc small{font-size:13px;color:var(--faint)}
-.live,.tag{font:600 11px/1 var(--ui);padding:3px 7px;border-radius:5px;align-self:center}
-.live{color:var(--amber);background:rgba(255,182,39,.1);box-shadow:inset 0 0 0 1px rgba(255,182,39,.45)}
-.tag{color:var(--mute);box-shadow:inset 0 0 0 1px rgba(170,225,225,.17)}
+.live,.tag{font:600 11px/1 var(--ui);padding:3px 7px;border:1px solid;border-radius:5px;align-self:center}
+.live{color:var(--amber);background:rgba(255,182,39,.1);border-color:rgba(255,182,39,.45)}
+.tag{color:var(--mute);border-color:rgba(170,225,225,.17)}
 .title{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .site{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .site img{width:14px;height:14px;border-radius:3px}
@@ -117,22 +109,22 @@ footer{margin-top:22px;color:var(--mute);font-size:13px;max-width:62ch}
     const favImg = fav ? `<img src="${esc(fav)}" alt="" referrerpolicy="no-referrer">` : '';
     const p = e.duration && !e.live ? Math.max(0, Math.min(1, e.time / e.duration)) : 0;
     const tc = e.live
-      ? '<span class="live">Na żywo</span>'
+      ? `<span class="live">${esc(t('live'))}</span>`
       : `<b>${formatTime(e.time)}</b>${e.duration ? `<small>/ ${formatTime(e.duration)}</small>` : ''}`;
     return (
       `<li data-i="${i}"><a class="card" href="${esc(href)}" target="_blank" rel="noopener noreferrer">` +
       `<span class="thumb">${shot ? `<img class="shot" src="${esc(shot)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ph">${favImg}</span>`}` +
       `${p ? `<span class="track" style="--p:${p.toFixed(4)}"></span>` : ''}</span>` +
-      `<span class="body"><span class="tc">${tc}${e.status === 'done' ? '<span class="tag">Obejrzane</span>' : ''}</span>` +
+      `<span class="body"><span class="tc">${tc}${e.status === 'done' ? `<span class="tag">${esc(t('tabDone'))}</span>` : ''}</span>` +
       `<span class="title">${esc(e.title)}</span>` +
-      `<span class="site">${favImg}${esc(e.site)}${needsHint(e) ? `<span class="hint">przewiń do ${formatTime(e.time)}</span>` : ''}</span>` +
+      `<span class="site">${favImg}${esc(e.site)}${needsHint(e) ? `<span class="hint">${esc(t('seekTo', formatTime(e.time)))}</span>` : ''}</span>` +
       `</span></a></li>`
     );
   }
 
   /** Samodzielna strona do wysłania: działa u każdego, a Timemark umie ją zaimportować. */
   function toHtml(entries, thumbs, heading, version) {
-    const date = new Date().toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+    const date = new Date().toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' });
     const payload = {
       app: 'timemark',
       format: 1,
@@ -156,7 +148,7 @@ footer{margin-top:22px;color:var(--mute);font-size:13px;max-width:62ch}
     const data = JSON.stringify(payload).replace(/</g, '\\u003c');
 
     return `<!doctype html>
-<html lang="pl">
+<html lang="${esc(LANG)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -166,11 +158,11 @@ footer{margin-top:22px;color:var(--mute);font-size:13px;max-width:62ch}
 </head>
 <body>
 <main>
-<header>${LOGO}<div><h1>${esc(heading)}</h1><p>${countLabel(entries.length)}, udostępniono ${esc(date)}</p></div></header>
+<header>${LOGO}<div><h1>${esc(heading)}</h1><p>${esc(t('sharedOn', countLabel(entries.length), date))}</p></div></header>
 <ol>
 ${entries.map((e, i) => card(e, i, thumbs)).join('\n')}
 </ol>
-<footer>Linki do YouTube, Vimeo, Twitcha, Dailymotion i Netfliksa otwierają nagranie od zapisanej chwili. Na pozostałych stronach przewiń do podanego czasu. Lista zapisana w rozszerzeniu Timemark, które może ją też zaimportować.</footer>
+<footer>${esc(t('pageFooter'))}</footer>
 </main>
 <script type="application/json" id="timemark-data">${data}</script>
 </body>

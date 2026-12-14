@@ -4,7 +4,7 @@
  */
 if (typeof importScripts === 'function') importScripts('lib/shared.js');
 
-const { api } = TM;
+const { api, t } = TM;
 const IS_FIREFOX = api.runtime.getURL('').startsWith('moz-extension:');
 const COLOR = { marker: '#FFB627', ink: '#241505', alert: '#FF8D72' };
 const DONE_RATIO = 0.95; // zapis pod sam koniec = obejrzane
@@ -33,13 +33,13 @@ async function setupMenus() {
   }
   createMenu({
     id: MENU.save,
-    title: 'Zapisz moment oglądania',
+    title: t('menuSave'),
     contexts: ['page', 'frame', 'video', 'audio', 'link', 'image', 'selection'],
   });
   // Menu na karcie istnieje tylko w Firefoksie, Chrome nie pozwala rozszerzeniom go zmieniać.
-  if (IS_FIREFOX) createMenu({ id: MENU.saveTab, title: 'Zapisz moment oglądania', contexts: ['tab'] });
-  createMenu({ id: MENU.saveAction, title: 'Zapisz moment z tej karty', contexts: ['action'] });
-  createMenu({ id: MENU.openList, title: 'Otwórz listę w karcie', contexts: ['action'] });
+  if (IS_FIREFOX) createMenu({ id: MENU.saveTab, title: t('menuSave'), contexts: ['tab'] });
+  createMenu({ id: MENU.saveAction, title: t('menuSaveAction'), contexts: ['action'] });
+  createMenu({ id: MENU.openList, title: t('openInTab'), contexts: ['action'] });
 }
 
 api.runtime.onInstalled.addListener(() => {
@@ -163,12 +163,12 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
   const toast = (payload) => (silent ? null : TM.runInTab(tab.id, 'toast', [payload], [0]).catch(() => {}));
 
   if (!best) {
-    toast({ tone: 'error', label: 'Nie widzę tu nagrania', detail: 'Włącz odtwarzacz i spróbuj ponownie.' });
+    toast({ tone: 'error', label: t('toastNoMedia'), detail: t('toastNoMediaDetail') });
     await flashBadge(tab.id, '?', COLOR.alert);
     return { ok: false, reason: 'no-media' };
   }
   if (best.adShowing) {
-    toast({ tone: 'error', label: 'Trwa reklama', detail: 'Zapisz moment, gdy wróci nagranie.' });
+    toast({ tone: 'error', label: t('toastAd'), detail: t('toastAdDetail') });
     await flashBadge(tab.id, '...', COLOR.alert);
     return { ok: false, reason: 'ad' };
   }
@@ -230,7 +230,7 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
   const fresh = await track('save', { entry, previous, via });
   toast({
     tone: 'ok',
-    label: entry.status === 'done' ? 'Zapisano jako obejrzane' : previous ? 'Zaktualizowano moment' : 'Zapisano moment',
+    label: t(entry.status === 'done' ? 'toastSavedDone' : previous ? 'toastUpdated' : 'toastSaved'),
     time: entry.time,
     duration: entry.duration,
     live: entry.live,

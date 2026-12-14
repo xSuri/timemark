@@ -1,0 +1,422 @@
+{
+  "lang": {
+    "message": "pl"
+  },
+  "extDescription": {
+    "message": "Zapisz moment wideo jednym kliknięciem i wróć do niego później. Działa na każdej stronie z nagraniem."
+  },
+  "actionTitle": {
+    "message": "Timemark: zapisz moment"
+  },
+  "cmdSave": {
+    "message": "Zapisz moment oglądania z bieżącej karty"
+  },
+  "cmdOpen": {
+    "message": "Otwórz listę Timemark"
+  },
+  "menuSave": {
+    "message": "Zapisz moment oglądania"
+  },
+  "menuSaveAction": {
+    "message": "Zapisz moment z tej karty"
+  },
+  "openInTab": {
+    "message": "Otwórz listę w karcie"
+  },
+  "pageTitle": {
+    "message": "Timemark: zapisane momenty"
+  },
+  "lede": {
+    "message": "Momenty, do których chcesz wrócić"
+  },
+  "achievements": {
+    "message": "Osiągnięcia"
+  },
+  "share": {
+    "message": "Udostępnij"
+  },
+  "shareList": {
+    "message": "Udostępnij listę"
+  },
+  "saveMoment": {
+    "message": "Zapisz moment"
+  },
+  "updateMoment": {
+    "message": "Zaktualizuj moment"
+  },
+  "saved": {
+    "message": "Zapisano"
+  },
+  "checkingTab": {
+    "message": "Sprawdzam kartę"
+  },
+  "grantAccess": {
+    "message": "Zezwól na dostęp"
+  },
+  "listLabel": {
+    "message": "Lista"
+  },
+  "tabWatching": {
+    "message": "W trakcie"
+  },
+  "tabDone": {
+    "message": "Obejrzane"
+  },
+  "scopeAll": {
+    "message": "Wszystkie"
+  },
+  "search": {
+    "message": "Szukaj"
+  },
+  "searchLabel": {
+    "message": "Szukaj w zapisanych"
+  },
+  "authorOnGithub": {
+    "message": "xSuri na GitHubie"
+  },
+  "support": {
+    "message": "Wesprzyj"
+  },
+  "supportSponsors": {
+    "message": "Wesprzyj na GitHub Sponsors"
+  },
+  "pageFoot": {
+    "message": "Timemark jest darmowy, działa bez kont i niczego nie wysyła. Jeśli oszczędza ci czasu, możesz wesprzeć jego rozwój."
+  },
+  "close": {
+    "message": "Zamknij"
+  },
+  "whichRecordings": {
+    "message": "Które nagrania"
+  },
+  "copyText": {
+    "message": "Kopiuj jako tekst"
+  },
+  "copyTextDesc": {
+    "message": "Do wiadomości. Linki otwierają nagrania od zapisanej chwili."
+  },
+  "copyMd": {
+    "message": "Kopiuj jako Markdown"
+  },
+  "copyMdDesc": {
+    "message": "Do notatek, Discorda i GitHuba."
+  },
+  "downloadPage": {
+    "message": "Pobierz stronę z listą"
+  },
+  "downloadPageDesc": {
+    "message": "Plik HTML z kadrami. Otworzy go każdy, także bez rozszerzenia."
+  },
+  "importList": {
+    "message": "Importuj listę z pliku"
+  },
+  "importListDesc": {
+    "message": "Dodaje nagrania ze strony z Timemark. Twoje zapisy zostają bez zmian."
+  },
+  "opensInTab": {
+    "message": "Otworzy się w karcie"
+  },
+  "ofTotal": {
+    "message": "z $1"
+  },
+  "newAchievement": {
+    "message": "Nowe osiągnięcie"
+  },
+  "newAchievements": {
+    "message": "Nowe osiągnięcia"
+  },
+  "undo": {
+    "message": "Cofnij"
+  },
+  "live": {
+    "message": "Na żywo"
+  },
+  "liveStream": {
+    "message": "transmisja na żywo"
+  },
+  "paused": {
+    "message": "Pauza"
+  },
+  "playing": {
+    "message": "Odtwarzanie"
+  },
+  "openStream": {
+    "message": "Otwórz transmisję"
+  },
+  "resumeAt": {
+    "message": "Wróć do $1"
+  },
+  "copyLink": {
+    "message": "Kopiuj link z czasem"
+  },
+  "moveToWatching": {
+    "message": "Przywróć do oglądanych"
+  },
+  "markWatched": {
+    "message": "Oznacz jako obejrzane"
+  },
+  "remove": {
+    "message": "Usuń z listy"
+  },
+  "noResults": {
+    "message": "Brak wyników dla: $1"
+  },
+  "noResultsHint": {
+    "message": "Szukam w tytułach i adresach stron."
+  },
+  "doneEmpty": {
+    "message": "Nic tu jeszcze nie ma"
+  },
+  "doneEmptyText": {
+    "message": "Tu trafią nagrania oznaczone jako obejrzane. Moment zapisany pod sam koniec nagrania przenosi się tu sam."
+  },
+  "emptyTitle": {
+    "message": "Tu pojawią się zapisane momenty"
+  },
+  "emptyText": {
+    "message": "Na dowolnej stronie z nagraniem użyj jednego z tych sposobów:"
+  },
+  "wayIcon": {
+    "message": "Kliknij ikonę Timemark na pasku przeglądarki i zapisz moment."
+  },
+  "wayButton": {
+    "message": "Kliknij przycisk Zapisz moment powyżej."
+  },
+  "wayMenu": {
+    "message": "Kliknij stronę prawym przyciskiem myszy i wybierz Zapisz moment oglądania."
+  },
+  "wayTab": {
+    "message": "Kliknij kartę prawym przyciskiem i wybierz Zapisz moment oglądania."
+  },
+  "wayShortcut": {
+    "message": "Skrót"
+  },
+  "movedToWatched": {
+    "message": "Przeniesiono do obejrzanych"
+  },
+  "movedToWatching": {
+    "message": "Przywrócono do oglądanych"
+  },
+  "removed": {
+    "message": "Usunięto z listy"
+  },
+  "copyFailed": {
+    "message": "Nie udało się skopiować linku."
+  },
+  "copiedLink": {
+    "message": "Skopiowano link z czasem"
+  },
+  "copiedWithHint": {
+    "message": "Skopiowano link z dopiskiem od $1"
+  },
+  "headingWatching": {
+    "message": "Nagrania w trakcie oglądania"
+  },
+  "headingDone": {
+    "message": "Obejrzane nagrania"
+  },
+  "headingAll": {
+    "message": "Zapisane momenty"
+  },
+  "downloaded": {
+    "message": "Pobrano stronę"
+  },
+  "copied": {
+    "message": "Skopiowano"
+  },
+  "importFailed": {
+    "message": "Nie udało się zaimportować listy."
+  },
+  "importAllKnown": {
+    "message": "Wszystkie nagrania z pliku są już na liście."
+  },
+  "importNothing": {
+    "message": "W pliku nie było nagrań do dodania."
+  },
+  "importAdded": {
+    "message": "Dodano $1."
+  },
+  "importSkipped": {
+    "message": "Pominięto $1 (już na liście)."
+  },
+  "fileTooBig": {
+    "message": "Ten plik jest za duży na listę z Timemark."
+  },
+  "notTimemark": {
+    "message": "To nie jest lista z Timemark. Wybierz plik HTML pobrany z Timemark."
+  },
+  "achBadge": {
+    "message": "Osiągnięcia: $1 z $2"
+  },
+  "achBadgeNew": {
+    "message": "Osiągnięcia: $1 z $2, są nowe"
+  },
+  "unlockedAt": {
+    "message": "Odblokowano $1"
+  },
+  "progress": {
+    "message": "Postęp: $1 z $2"
+  },
+  "errNoMedia": {
+    "message": "Nie widzę tu nagrania. Włącz odtwarzacz i spróbuj ponownie."
+  },
+  "errAd": {
+    "message": "Trwa reklama. Zapisz moment, gdy wróci nagranie."
+  },
+  "errRestricted": {
+    "message": "Ta strona nie pozwala odczytać czasu nagrania."
+  },
+  "saveFailed": {
+    "message": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "nothingPlaying": {
+    "message": "Na tej karcie nic nie gra"
+  },
+  "nothingPlayingText": {
+    "message": "Włącz wideo albo nagranie audio, a czas pojawi się tutaj."
+  },
+  "restrictedTitle": {
+    "message": "Ta strona jest poza zasięgiem rozszerzeń"
+  },
+  "restrictedText": {
+    "message": "Przeglądarka nie pozwala odczytać stąd czasu nagrania."
+  },
+  "noAccessTitle": {
+    "message": "Brak dostępu do stron"
+  },
+  "noAccessText": {
+    "message": "Zezwól na dostęp, żeby odczytywać czas nagrań."
+  },
+  "savedBefore": {
+    "message": "Zapisane wcześniej: $1, $2."
+  },
+  "justNow": {
+    "message": "przed chwilą"
+  },
+  "from": {
+    "message": "od $1"
+  },
+  "fromOf": {
+    "message": "od $1 z $2"
+  },
+  "seekManually": {
+    "message": "przewiń ręcznie"
+  },
+  "seekTo": {
+    "message": "przewiń do $1"
+  },
+  "sharedOn": {
+    "message": "$1, udostępniono $2"
+  },
+  "pageFooter": {
+    "message": "Linki do YouTube, Vimeo, Twitcha, Dailymotion i Netfliksa otwierają nagranie od zapisanej chwili. Na pozostałych stronach przewiń do podanego czasu. Lista zapisana w rozszerzeniu Timemark, które może ją też zaimportować."
+  },
+  "toastNoMedia": {
+    "message": "Nie widzę tu nagrania"
+  },
+  "toastNoMediaDetail": {
+    "message": "Włącz odtwarzacz i spróbuj ponownie."
+  },
+  "toastAd": {
+    "message": "Trwa reklama"
+  },
+  "toastAdDetail": {
+    "message": "Zapisz moment, gdy wróci nagranie."
+  },
+  "toastSaved": {
+    "message": "Zapisano moment"
+  },
+  "toastSavedDone": {
+    "message": "Zapisano jako obejrzane"
+  },
+  "toastUpdated": {
+    "message": "Zaktualizowano moment"
+  },
+  "toastResumed": {
+    "message": "Wznowiono od"
+  },
+  "ach_first_save": {
+    "message": "Pierwszy kadr"
+  },
+  "ach_first_save_desc": {
+    "message": "Zapisz pierwszy moment."
+  },
+  "ach_saves_10": {
+    "message": "Kolekcjoner kadrów"
+  },
+  "ach_saves_10_desc": {
+    "message": "Zapisz 10 momentów."
+  },
+  "ach_saves_50": {
+    "message": "Archiwista"
+  },
+  "ach_saves_50_desc": {
+    "message": "Zapisz 50 momentów."
+  },
+  "ach_resume": {
+    "message": "Powrót na salę"
+  },
+  "ach_resume_desc": {
+    "message": "Wróć do nagrania z listy Timemark."
+  },
+  "ach_done_1": {
+    "message": "Napisy końcowe"
+  },
+  "ach_done_1_desc": {
+    "message": "Obejrzyj nagranie do końca."
+  },
+  "ach_done_10": {
+    "message": "Maratończyk"
+  },
+  "ach_done_10_desc": {
+    "message": "Obejrzyj do końca 10 nagrań."
+  },
+  "ach_sites_5": {
+    "message": "Obieżyświat"
+  },
+  "ach_sites_5_desc": {
+    "message": "Zapisz momenty z 5 różnych stron."
+  },
+  "ach_night": {
+    "message": "Nocny seans"
+  },
+  "ach_night_desc": {
+    "message": "Zapisz moment między północą a czwartą rano."
+  },
+  "ach_long": {
+    "message": "Wersja reżyserska"
+  },
+  "ach_long_desc": {
+    "message": "Zapisz moment po ponad dwóch godzinach nagrania."
+  },
+  "ach_live": {
+    "message": "Prosto z anteny"
+  },
+  "ach_live_desc": {
+    "message": "Zapisz moment transmisji na żywo."
+  },
+  "ach_shortcut": {
+    "message": "Szybka ręka"
+  },
+  "ach_shortcut_desc": {
+    "message": "Zapisz moment skrótem klawiszowym."
+  },
+  "ach_share": {
+    "message": "Pokaz dla znajomych"
+  },
+  "ach_share_desc": {
+    "message": "Udostępnij listę jako tekst, Markdown albo stronę."
+  },
+  "recordings_one": {
+    "message": "$1 nagranie"
+  },
+  "recordings_few": {
+    "message": "$1 nagrania"
+  },
+  "recordings_many": {
+    "message": "$1 nagrań"
+  },
+  "recordings_other": {
+    "message": "$1 nagrania"
+  }
+}

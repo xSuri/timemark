@@ -1,0 +1,416 @@
+{
+  "lang": {
+    "message": "en"
+  },
+  "extDescription": {
+    "message": "Save where you stopped watching with one click and come back to it later. Works on any site with video or audio."
+  },
+  "actionTitle": {
+    "message": "Timemark: save the moment"
+  },
+  "cmdSave": {
+    "message": "Save the moment from the current tab"
+  },
+  "cmdOpen": {
+    "message": "Open the Timemark list"
+  },
+  "menuSave": {
+    "message": "Save this moment"
+  },
+  "menuSaveAction": {
+    "message": "Save the moment from this tab"
+  },
+  "openInTab": {
+    "message": "Open the list in a tab"
+  },
+  "pageTitle": {
+    "message": "Timemark: saved moments"
+  },
+  "lede": {
+    "message": "Moments you want to come back to"
+  },
+  "achievements": {
+    "message": "Achievements"
+  },
+  "share": {
+    "message": "Share"
+  },
+  "shareList": {
+    "message": "Share list"
+  },
+  "saveMoment": {
+    "message": "Save moment"
+  },
+  "updateMoment": {
+    "message": "Update moment"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "checkingTab": {
+    "message": "Checking this tab"
+  },
+  "grantAccess": {
+    "message": "Allow access"
+  },
+  "listLabel": {
+    "message": "List"
+  },
+  "tabWatching": {
+    "message": "In progress"
+  },
+  "tabDone": {
+    "message": "Watched"
+  },
+  "scopeAll": {
+    "message": "All"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "searchLabel": {
+    "message": "Search saved moments"
+  },
+  "authorOnGithub": {
+    "message": "xSuri on GitHub"
+  },
+  "support": {
+    "message": "Support"
+  },
+  "supportSponsors": {
+    "message": "Support on GitHub Sponsors"
+  },
+  "pageFoot": {
+    "message": "Timemark is free, needs no account and sends nothing anywhere. If it saves you time, you can support its development."
+  },
+  "close": {
+    "message": "Close"
+  },
+  "whichRecordings": {
+    "message": "Which recordings"
+  },
+  "copyText": {
+    "message": "Copy as text"
+  },
+  "copyTextDesc": {
+    "message": "For a message. Links open each recording at the saved moment."
+  },
+  "copyMd": {
+    "message": "Copy as Markdown"
+  },
+  "copyMdDesc": {
+    "message": "For notes, Discord and GitHub."
+  },
+  "downloadPage": {
+    "message": "Download the list as a page"
+  },
+  "downloadPageDesc": {
+    "message": "An HTML file with thumbnails. Anyone can open it, even without the extension."
+  },
+  "importList": {
+    "message": "Import a list from a file"
+  },
+  "importListDesc": {
+    "message": "Adds recordings from a Timemark page. Your saved moments stay as they are."
+  },
+  "opensInTab": {
+    "message": "Opens in a tab"
+  },
+  "ofTotal": {
+    "message": "of $1"
+  },
+  "newAchievement": {
+    "message": "New achievement"
+  },
+  "newAchievements": {
+    "message": "New achievements"
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "live": {
+    "message": "Live"
+  },
+  "liveStream": {
+    "message": "live stream"
+  },
+  "paused": {
+    "message": "Paused"
+  },
+  "playing": {
+    "message": "Playing"
+  },
+  "openStream": {
+    "message": "Open the stream"
+  },
+  "resumeAt": {
+    "message": "Resume at $1"
+  },
+  "copyLink": {
+    "message": "Copy link with time"
+  },
+  "moveToWatching": {
+    "message": "Move back to In progress"
+  },
+  "markWatched": {
+    "message": "Mark as watched"
+  },
+  "remove": {
+    "message": "Remove from list"
+  },
+  "noResults": {
+    "message": "No results for: $1"
+  },
+  "noResultsHint": {
+    "message": "Search looks at titles and site addresses."
+  },
+  "doneEmpty": {
+    "message": "Nothing here yet"
+  },
+  "doneEmptyText": {
+    "message": "Recordings you mark as watched end up here. A moment saved at the very end of a recording moves here on its own."
+  },
+  "emptyTitle": {
+    "message": "Your saved moments will appear here"
+  },
+  "emptyText": {
+    "message": "On any page with a recording, use one of these:"
+  },
+  "wayIcon": {
+    "message": "Click the Timemark icon in the toolbar and save the moment."
+  },
+  "wayButton": {
+    "message": "Click Save moment above."
+  },
+  "wayMenu": {
+    "message": "Right-click the page and choose Save this moment."
+  },
+  "wayTab": {
+    "message": "Right-click the tab and choose Save this moment."
+  },
+  "wayShortcut": {
+    "message": "Shortcut"
+  },
+  "movedToWatched": {
+    "message": "Moved to Watched"
+  },
+  "movedToWatching": {
+    "message": "Moved back to In progress"
+  },
+  "removed": {
+    "message": "Removed from the list"
+  },
+  "copyFailed": {
+    "message": "Couldn't copy the link."
+  },
+  "copiedLink": {
+    "message": "Link with time copied"
+  },
+  "copiedWithHint": {
+    "message": "Link copied with a note to start at $1"
+  },
+  "headingWatching": {
+    "message": "Recordings in progress"
+  },
+  "headingDone": {
+    "message": "Watched recordings"
+  },
+  "headingAll": {
+    "message": "Saved moments"
+  },
+  "downloaded": {
+    "message": "Page downloaded"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "importFailed": {
+    "message": "Couldn't import the list."
+  },
+  "importAllKnown": {
+    "message": "All recordings from the file are already on your list."
+  },
+  "importNothing": {
+    "message": "The file had no recordings to add."
+  },
+  "importAdded": {
+    "message": "Added $1."
+  },
+  "importSkipped": {
+    "message": "Skipped $1 (already on your list)."
+  },
+  "fileTooBig": {
+    "message": "This file is too big to be a Timemark list."
+  },
+  "notTimemark": {
+    "message": "This isn't a Timemark list. Choose an HTML file downloaded from Timemark."
+  },
+  "achBadge": {
+    "message": "Achievements: $1 of $2"
+  },
+  "achBadgeNew": {
+    "message": "Achievements: $1 of $2, new ones unlocked"
+  },
+  "unlockedAt": {
+    "message": "Unlocked $1"
+  },
+  "progress": {
+    "message": "Progress: $1 of $2"
+  },
+  "errNoMedia": {
+    "message": "No recording found here. Start the player and try again."
+  },
+  "errAd": {
+    "message": "An ad is playing. Save the moment when the video is back."
+  },
+  "errRestricted": {
+    "message": "This page doesn't allow reading the playback time."
+  },
+  "saveFailed": {
+    "message": "Couldn't save. Try again."
+  },
+  "nothingPlaying": {
+    "message": "Nothing is playing in this tab"
+  },
+  "nothingPlayingText": {
+    "message": "Start a video or audio recording and its time will show up here."
+  },
+  "restrictedTitle": {
+    "message": "Extensions can't reach this page"
+  },
+  "restrictedText": {
+    "message": "The browser doesn't let extensions read the playback time here."
+  },
+  "noAccessTitle": {
+    "message": "No access to websites"
+  },
+  "noAccessText": {
+    "message": "Allow access so Timemark can read the playback time."
+  },
+  "savedBefore": {
+    "message": "Saved earlier: $1, $2."
+  },
+  "justNow": {
+    "message": "just now"
+  },
+  "from": {
+    "message": "from $1"
+  },
+  "fromOf": {
+    "message": "from $1 of $2"
+  },
+  "seekManually": {
+    "message": "skip ahead manually"
+  },
+  "seekTo": {
+    "message": "skip to $1"
+  },
+  "sharedOn": {
+    "message": "$1, shared on $2"
+  },
+  "pageFooter": {
+    "message": "Links to YouTube, Vimeo, Twitch, Dailymotion and Netflix open the recording at the saved moment. On other sites, skip to the time shown. Saved with the Timemark browser extension, which can also import this list."
+  },
+  "toastNoMedia": {
+    "message": "No recording found"
+  },
+  "toastNoMediaDetail": {
+    "message": "Start the player and try again."
+  },
+  "toastAd": {
+    "message": "An ad is playing"
+  },
+  "toastAdDetail": {
+    "message": "Save the moment when the video is back."
+  },
+  "toastSaved": {
+    "message": "Moment saved"
+  },
+  "toastSavedDone": {
+    "message": "Saved as watched"
+  },
+  "toastUpdated": {
+    "message": "Moment updated"
+  },
+  "toastResumed": {
+    "message": "Resumed at"
+  },
+  "ach_first_save": {
+    "message": "First frame"
+  },
+  "ach_first_save_desc": {
+    "message": "Save your first moment."
+  },
+  "ach_saves_10": {
+    "message": "Frame collector"
+  },
+  "ach_saves_10_desc": {
+    "message": "Save 10 moments."
+  },
+  "ach_saves_50": {
+    "message": "Archivist"
+  },
+  "ach_saves_50_desc": {
+    "message": "Save 50 moments."
+  },
+  "ach_resume": {
+    "message": "Back in your seat"
+  },
+  "ach_resume_desc": {
+    "message": "Resume a recording from your Timemark list."
+  },
+  "ach_done_1": {
+    "message": "End credits"
+  },
+  "ach_done_1_desc": {
+    "message": "Watch a recording to the end."
+  },
+  "ach_done_10": {
+    "message": "Marathoner"
+  },
+  "ach_done_10_desc": {
+    "message": "Watch 10 recordings to the end."
+  },
+  "ach_sites_5": {
+    "message": "Globetrotter"
+  },
+  "ach_sites_5_desc": {
+    "message": "Save moments from 5 different sites."
+  },
+  "ach_night": {
+    "message": "Midnight screening"
+  },
+  "ach_night_desc": {
+    "message": "Save a moment between midnight and 4 a.m."
+  },
+  "ach_long": {
+    "message": "Director's cut"
+  },
+  "ach_long_desc": {
+    "message": "Save a moment more than two hours into a recording."
+  },
+  "ach_live": {
+    "message": "Straight off the air"
+  },
+  "ach_live_desc": {
+    "message": "Save a moment from a live stream."
+  },
+  "ach_shortcut": {
+    "message": "Quick draw"
+  },
+  "ach_shortcut_desc": {
+    "message": "Save a moment with the keyboard shortcut."
+  },
+  "ach_share": {
+    "message": "Private screening"
+  },
+  "ach_share_desc": {
+    "message": "Share your list as text, Markdown or a page."
+  },
+  "recordings_one": {
+    "message": "$1 recording"
+  },
+  "recordings_other": {
+    "message": "$1 recordings"
+  }
+}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,15 +13,15 @@
       <header class="top">
         <img class="logo" src="../icons/icon-128.png" alt="" />
         <h1 class="wordmark">Timemark</h1>
-        <p class="page-lede">Momenty, do których chcesz wrócić</p>
+        <p class="page-lede" data-i18n="lede"></p>
         <div class="top-actions">
-          <button class="icon-btn pill ach-btn" id="achBtn" type="button" title="Osiągnięcia" aria-label="Osiągnięcia">
-            <span class="only-page">Osiągnięcia <span class="count" id="achCount"></span></span>
+          <button class="icon-btn pill ach-btn" id="achBtn" type="button">
+            <span class="only-page"><span data-i18n="achievements"></span> <span class="count" id="achCount"></span></span>
           </button>
-          <button class="icon-btn pill" id="shareBtn" type="button" title="Udostępnij listę" aria-label="Udostępnij listę">
-            <span class="only-page">Udostępnij</span>
+          <button class="icon-btn pill" id="shareBtn" type="button" data-i18n-label="shareList">
+            <span class="only-page" data-i18n="share"></span>
           </button>
-          <button class="icon-btn only-popup" id="openPage" type="button" title="Otwórz listę w karcie" aria-label="Otwórz listę w karcie"></button>
+          <button class="icon-btn only-popup" id="openPage" type="button" data-i18n-label="openInTab"></button>
         </div>
       </header>
 
@@ -39,30 +39,30 @@
           </div>
           <div class="track" id="monTrack"><span class="track-fill"></span><span class="track-head"></span></div>
           <div class="mon-actions">
-            <button class="btn-save" id="saveBtn" type="button">Zapisz moment</button>
+            <button class="btn-save" id="saveBtn" type="button" data-i18n="saveMoment"></button>
             <span class="keys" id="saveKeys"></span>
           </div>
           <p class="mon-note" id="monNote"></p>
         </div>
         <div class="mon-empty">
-          <p class="mon-empty-title" id="monEmptyTitle">Sprawdzam kartę</p>
+          <p class="mon-empty-title" id="monEmptyTitle" data-i18n="checkingTab"></p>
           <p class="mon-empty-text" id="monEmptyText"></p>
-          <button class="btn-ghost" id="grantBtn" type="button" hidden>Zezwól na dostęp</button>
+          <button class="btn-ghost" id="grantBtn" type="button" data-i18n="grantAccess" hidden></button>
         </div>
       </section>
 
-      <nav class="filters" aria-label="Lista">
+      <nav class="filters" data-i18n-aria="listLabel">
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" type="button" data-filter="watching" aria-selected="true">
-            W trakcie <span class="count" id="countWatching">0</span>
+            <span data-i18n="tabWatching"></span> <span class="count" id="countWatching">0</span>
           </button>
           <button class="tab" role="tab" type="button" data-filter="done" aria-selected="false">
-            Obejrzane <span class="count" id="countDone">0</span>
+            <span data-i18n="tabDone"></span> <span class="count" id="countDone">0</span>
           </button>
         </div>
         <label class="search">
           <span class="search-icon" id="searchIcon"></span>
-          <input id="search" type="search" placeholder="Szukaj" autocomplete="off" spellcheck="false" aria-label="Szukaj w zapisanych" />
+          <input id="search" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" data-i18n-aria="searchLabel" />
           <kbd class="search-key" aria-hidden="true">/</kbd>
         </label>
       </nav>
@@ -73,46 +73,46 @@
       </main>
 
       <footer class="pop-foot only-popup">
-        <a class="foot-link" id="ghLinkPop" href="https://github.com/xSuri" target="_blank" rel="noopener">xSuri na GitHubie</a>
-        <a class="foot-link is-heart" id="sponsorBtn" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener">Wesprzyj</a>
+        <a class="foot-link" id="ghLinkPop" href="https://github.com/xSuri" target="_blank" rel="noopener" data-i18n="authorOnGithub"></a>
+        <a class="foot-link is-heart" id="sponsorBtn" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener" data-i18n="support"></a>
       </footer>
 
       <footer class="page-foot only-page">
-        <p>Timemark jest darmowy, działa bez kont i niczego nie wysyła. Jeśli oszczędza ci czasu, możesz wesprzeć jego rozwój.</p>
+        <p data-i18n="pageFoot"></p>
         <div class="foot-actions">
-          <a class="btn-sponsor" id="ghLink" href="https://github.com/xSuri" target="_blank" rel="noopener">xSuri na GitHubie</a>
-          <a class="btn-sponsor is-heart" id="sponsorLink" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener">Wesprzyj na GitHub Sponsors</a>
+          <a class="btn-sponsor" id="ghLink" href="https://github.com/xSuri" target="_blank" rel="noopener" data-i18n="authorOnGithub"></a>
+          <a class="btn-sponsor is-heart" id="sponsorLink" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener" data-i18n="supportSponsors"></a>
         </div>
       </footer>
     </div>
 
     <dialog class="sheet" id="shareSheet" aria-labelledby="shareTitle">
       <div class="sheet-head">
-        <h2 id="shareTitle">Udostępnij listę</h2>
-        <button class="icon-btn" id="shareClose" type="button" title="Zamknij" aria-label="Zamknij"></button>
+        <h2 id="shareTitle" data-i18n="shareList"></h2>
+        <button class="icon-btn" id="shareClose" type="button" data-i18n-label="close"></button>
       </div>
-      <div class="seg" role="radiogroup" aria-label="Które nagrania">
-        <button type="button" role="radio" data-scope="watching">W trakcie <span class="count"></span></button>
-        <button type="button" role="radio" data-scope="done">Obejrzane <span class="count"></span></button>
-        <button type="button" role="radio" data-scope="all">Wszystkie <span class="count"></span></button>
+      <div class="seg" role="radiogroup" data-i18n-aria="whichRecordings">
+        <button type="button" role="radio" data-scope="watching"><span data-i18n="tabWatching"></span> <span class="count"></span></button>
+        <button type="button" role="radio" data-scope="done"><span data-i18n="tabDone"></span> <span class="count"></span></button>
+        <button type="button" role="radio" data-scope="all"><span data-i18n="scopeAll"></span> <span class="count"></span></button>
       </div>
       <div class="share-actions">
         <button class="share-act" type="button" data-act="text" data-icon="copy">
-          <span class="share-label">Kopiuj jako tekst</span>
-          <span class="share-desc">Do wiadomości. Linki otwierają nagrania od zapisanej chwili.</span>
+          <span class="share-label" data-i18n="copyText"></span>
+          <span class="share-desc" data-i18n="copyTextDesc"></span>
         </button>
         <button class="share-act" type="button" data-act="md" data-icon="markdown">
-          <span class="share-label">Kopiuj jako Markdown</span>
-          <span class="share-desc">Do notatek, Discorda i GitHuba.</span>
+          <span class="share-label" data-i18n="copyMd"></span>
+          <span class="share-desc" data-i18n="copyMdDesc"></span>
         </button>
         <div class="share-sep" role="separator"></div>
         <button class="share-act" type="button" data-act="html" data-icon="download">
-          <span class="share-label">Pobierz stronę z listą</span>
-          <span class="share-desc">Plik HTML z kadrami. Otworzy go każdy, także bez rozszerzenia.</span>
+          <span class="share-label" data-i18n="downloadPage"></span>
+          <span class="share-desc" data-i18n="downloadPageDesc"></span>
         </button>
         <button class="share-act" type="button" data-act="import" data-icon="upload" data-scope-free>
-          <span class="share-label">Importuj listę z pliku</span>
-          <span class="share-desc">Dodaje nagrania ze strony z Timemark. Twoje zapisy zostają bez zmian.</span>
+          <span class="share-label" data-i18n="importList"></span>
+          <span class="share-desc" data-i18n="importListDesc"></span>
         </button>
       </div>
       <input type="file" id="importFile" accept=".html,.htm,.json,text/html,application/json" hidden />
@@ -120,11 +120,11 @@
 
     <dialog class="sheet ach-sheet" id="achSheet" aria-labelledby="achTitle">
       <div class="sheet-head">
-        <h2 id="achTitle">Osiągnięcia</h2>
-        <button class="icon-btn" id="achClose" type="button" title="Zamknij" aria-label="Zamknij"></button>
+        <h2 id="achTitle" data-i18n="achievements"></h2>
+        <button class="icon-btn" id="achClose" type="button" data-i18n-label="close"></button>
       </div>
       <div class="ach-summary">
-        <p class="ach-score"><span class="tc" id="achDone">0</span> <span class="tc-of" id="achTotal">z 12</span></p>
+        <p class="ach-score"><span class="tc" id="achDone">0</span> <span class="tc-of" id="achTotal"></span></p>
         <div class="track" id="achTrack"><span class="track-fill"></span><span class="track-head"></span></div>
       </div>
       <ul class="ach-list" id="achList"></ul>
@@ -133,14 +133,14 @@
     <button class="ach-pop" id="achPop" type="button" hidden>
       <span class="ach-pop-ico" id="achPopIco"></span>
       <span class="ach-pop-text">
-        <span class="ach-pop-label">Nowe osiągnięcie</span>
+        <span class="ach-pop-label" data-i18n="newAchievement"></span>
         <span class="ach-pop-title" id="achPopTitle"></span>
       </span>
     </button>
 
     <div class="snack" id="snack" role="status" hidden>
       <span class="snack-text" id="snackText"></span>
-      <button class="snack-undo" id="snackUndo" type="button">Cofnij</button>
+      <button class="snack-undo" id="snackUndo" type="button" data-i18n="undo"></button>
     </div>
 
     <script src="../lib/shared.js"></script>
