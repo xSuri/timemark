@@ -1,26 +1,17 @@
-/*
- * Timemark: udostępnianie jako tekst, Markdown, samodzielna strona HTML oraz odczyt plików do importu.
- * Wszystko lokalnie, bez serwera.
- */
 (function (g) {
   'use strict';
 
-  const { formatTime, buildResumeUrl, t, plural } = g.TM;
-
-  // Serwisy, które przyjmują czas w adresie (?t=), więc link sam otwiera właściwą chwilę.
-  const URL_TIME = new Set(['youtube', 'vimeo', 'twitch', 'dailymotion', 'netflix']);
+  const { formatTime, buildResumeUrl, urlCarriesTime, progressOf, IMG_URL, t, plural } = g.TM;
 
   const countLabel = (n) => plural('recordings', n);
   const linkFor = (e) => buildResumeUrl(e.url, e.live ? 0 : e.time);
-  const hasUrlTime = (e) => URL_TIME.has(e.platform) && !e.live && e.time >= 1;
+  const hasUrlTime = (e) => urlCarriesTime(e.platform) && !e.live && e.time >= 1;
   const needsHint = (e) => !e.live && e.time >= 1 && !hasUrlTime(e);
 
   function position(e) {
     if (e.live) return t('liveStream');
     return e.duration ? t('fromOf', formatTime(e.time), formatTime(e.duration)) : t('from', formatTime(e.time));
   }
-
-  /* ---------- Wiadomość ---------- */
 
   function toText(entries, heading) {
     const lines = [heading, ''];
@@ -43,10 +34,9 @@
     );
   }
 
-  /* ---------- Strona HTML ---------- */
-
-  const esc = (s) =>
-    String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
+  const jsonForScript = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
   function safeHref(u) {
     try {
@@ -57,13 +47,11 @@
     }
   }
 
-  const IMG_URL = /^(https:\/\/|data:image\/(png|jpe?g|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon)[;,])/i;
   const safeImg = (u) => (typeof u === 'string' && IMG_URL.test(u) ? u : '');
 
   const LOGO =
     '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="tmT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#143A40"/><stop offset="1" stop-color="#061114"/></linearGradient><linearGradient id="tmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#FF9F1C"/></linearGradient></defs><rect x=".5" y=".5" width="31" height="31" rx="7.5" fill="url(#tmT)" stroke="#3FBFB3" stroke-opacity=".55"/><rect x="4" y="20" width="24" height="4" rx="2" fill="#2E6266"/><rect x="4" y="20" width="16" height="4" rx="2" fill="url(#tmA)"/><rect x="17.5" y="12" width="3" height="12" fill="url(#tmA)"/><path d="M14 5.5h10v5l-5 4.5-5-4.5z" fill="url(#tmA)"/></svg>';
 
-  // Ten sam styl co rozszerzenie: ciemna sala i światło projektora (sam CSS, bez obrazków).
   const PAGE_CSS = `
 :root{color-scheme:dark;--night:#061114;--ink:#eaf3f2;--warm:#fff3dc;--mute:#8da7aa;--faint:#5f7a7e;--line:rgba(170,225,225,.09);--glass:rgba(170,225,225,.05);--amber:#ffb627;
 --ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,sans-serif;
@@ -107,7 +95,7 @@ footer{margin-top:22px;color:var(--mute);font-size:13px;max-width:62ch}
     const shot = safeImg(thumbs[e.id] || e.image);
     const fav = safeImg(e.favicon);
     const favImg = fav ? `<img src="${esc(fav)}" alt="" referrerpolicy="no-referrer">` : '';
-    const p = e.duration && !e.live ? Math.max(0, Math.min(1, e.time / e.duration)) : 0;
+    const p = progressOf(e);
     const tc = e.live
       ? `<span class="live">${esc(t('live'))}</span>`
       : `<b>${formatTime(e.time)}</b>${e.duration ? `<small>/ ${formatTime(e.duration)}</small>` : ''}`;
@@ -122,30 +110,29 @@ footer{margin-top:22px;color:var(--mute);font-size:13px;max-width:62ch}
     );
   }
 
-  /** Samodzielna strona do wysłania: działa u każdego, a Timemark umie ją zaimportować. */
+  const exported = (e) => ({
+    title: e.title,
+    url: e.url,
+    site: e.site,
+    favicon: e.favicon,
+    image: e.image,
+    time: e.time,
+    duration: e.duration,
+    live: !!e.live,
+    kind: e.kind,
+    status: e.status,
+    updatedAt: e.updatedAt,
+  });
+
   function toHtml(entries, thumbs, heading, version) {
     const date = new Date().toLocaleDateString(g.TM.LANG, { day: 'numeric', month: 'long', year: 'numeric' });
-    const payload = {
+    const data = jsonForScript({
       app: 'timemark',
       format: 1,
       version,
       exportedAt: new Date().toISOString(),
-      entries: entries.map((e) => ({
-        title: e.title,
-        url: e.url,
-        site: e.site,
-        favicon: e.favicon,
-        image: e.image,
-        time: e.time,
-        duration: e.duration,
-        live: !!e.live,
-        kind: e.kind,
-        status: e.status,
-        updatedAt: e.updatedAt,
-      })),
-    };
-    // Znak < jako \u003c: tytuł strony nie może zamknąć bloku <script>.
-    const data = JSON.stringify(payload).replace(/</g, '\\u003c');
+      entries: entries.map(exported),
+    });
 
     return `<!doctype html>
 <html lang="${esc(g.TM.LANG)}">
@@ -170,9 +157,6 @@ ${entries.map((e, i) => card(e, i, thumbs)).join('\n')}
 `;
   }
 
-  /* ---------- Import ---------- */
-
-  /** Czyta stronę HTML z Timemark (lub plik JSON). Zwraca surowe wpisy; tło i tak je sprawdza. */
   function parseImport(text) {
     let payload;
     const shots = [];
@@ -180,7 +164,6 @@ ${entries.map((e, i) => card(e, i, thumbs)).join('\n')}
     if (trimmed.startsWith('{')) {
       payload = JSON.parse(trimmed);
     } else {
-      // DOMParser nie uruchamia skryptów ani nie ładuje obrazków.
       const doc = new DOMParser().parseFromString(text, 'text/html');
       const node = doc.getElementById('timemark-data');
       if (!node) throw new Error('not-timemark');

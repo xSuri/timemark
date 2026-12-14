@@ -1,15 +1,10 @@
-# Buduje paczke i wysyla ja do addons.mozilla.org na publiczna liste (kanal listed).
-# Klucze API z https://addons.mozilla.org/developers/addon/api/key/ zapisz raz jako zmienne uzytkownika:
-#   setx WEB_EXT_API_KEY "user:..."
-#   setx WEB_EXT_API_SECRET "..."
-# Pierwsza wersja wymaga opisu strony dodatku: uruchom z -FirstVersion (bierze store/amo-metadata.json).
 param([switch]$FirstVersion)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 
 foreach ($name in 'WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET') {
   $value = [Environment]::GetEnvironmentVariable($name, 'User')
-  if (-not $value) { throw "Brak zmiennej uzytkownika $name (instrukcja na gorze pliku)." }
+  if (-not $value) { throw "Brak zmiennej uzytkownika $name. Ustaw ja: setx $name <wartosc>, potem otworz nowy terminal." }
   Set-Item "env:$name" $value
 }
 

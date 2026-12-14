@@ -1,19 +1,3 @@
-"""Buduje paczki Timemark dla Chrome i Firefoksa.
-
-Folder extension/ to wersja dla Chrome (service worker). Firefox nie obsługuje
-service workerów w rozszerzeniach, więc dostaje kopię z innym manifestem:
-tło jako "background.scripts".
-
-Wynik:
-  dist/timemark-chrome-<wersja>.zip    Chrome Web Store
-  dist/firefox/                        do opcji Załaduj tymczasowy dodatek w Firefoksie
-  dist/timemark-firefox-<wersja>.zip   addons.mozilla.org (podpisanie)
-
-Ścieżki w archiwach mają ukośniki "/", czego wymaga addons.mozilla.org.
-
-Użycie:  python scripts/pack.py
-"""
-
 import json
 import pathlib
 import shutil

@@ -1,15 +1,10 @@
-/*
- * Timemark: wspólne funkcje dla tła (background) i okienka (popup).
- * Bez importów: ładowane przez importScripts() w Chrome i przez "background.scripts" w Firefoksie.
- */
 (function (g) {
   'use strict';
 
   const api = g.browser || g.chrome;
+  const VERSION = api.runtime.getManifest().version;
+  const IS_FIREFOX = api.runtime.getURL('').startsWith('moz-extension:');
 
-  /* ---------- Ustawienia ---------- */
-
-  // storage.local.settings; brakujące pola biorą wartości domyślne.
   const DEFAULTS = { lang: 'auto', toasts: true, thumbs: true, achievements: true, autoDone: true };
 
   async function getSettings() {
@@ -17,25 +12,26 @@
     return Object.assign({}, DEFAULTS, settings);
   }
 
-  /* ---------- Język ---------- */
-
-  // Język z _locales, który wybrała przeglądarka (pl, en albo de).
   const BROWSER_LANG = api.i18n.getMessage('lang') || 'en';
   const LANGS = ['pl', 'en', 'de'];
   let LANG = BROWSER_LANG;
-  let dict = null; // teksty języka z ustawień; null oznacza teksty podawane przez przeglądarkę
+  let dict = null;
   let pluralRules = new Intl.PluralRules(LANG);
   let rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
-  let pending = 0;
+  let languageRequest = 0;
 
-  /** 'auto' to język przeglądarki. chrome.i18n nie zmienia języka w locie, więc inny wczytujemy z _locales. */
+  async function loadMessages(lang) {
+    const res = await fetch(api.runtime.getURL(`_locales/${lang}/messages.json`));
+    return res.json();
+  }
+
   async function useLanguage(pref) {
     const lang = LANGS.includes(pref) ? pref : BROWSER_LANG;
-    const call = ++pending;
-    const next = lang === BROWSER_LANG ? null : await (await fetch(api.runtime.getURL(`_locales/${lang}/messages.json`))).json();
-    if (call !== pending) return; // w międzyczasie wybrano inny język
+    const request = ++languageRequest;
+    const messages = lang === BROWSER_LANG ? null : await loadMessages(lang);
+    if (request !== languageRequest) return;
     LANG = lang;
-    dict = next;
+    dict = messages;
     pluralRules = new Intl.PluralRules(lang);
     rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
   }
@@ -47,25 +43,44 @@
   }
 
   const t = (key, ...subs) => message(key, subs.map(String)) || key;
-  /** Liczba z rzeczownikiem w dobrej formie, np. plural('recordings', 3) daje "3 nagrania". */
   const plural = (key, n) => message(`${key}_${pluralRules.select(n)}`, [String(n)]) || t(`${key}_other`, n);
 
-  // Spełnione, gdy język z ustawień jest wczytany; przy błędzie zostaje język przeglądarki.
   const ready = getSettings()
     .then((s) => useLanguage(s.lang))
     .catch(() => {});
 
-  // Parametry, które nie zmieniają tego, CO się ogląda (śledzenie, znaczniki czasu).
-  const NOISE_PARAMS = /^(utm_.*|fbclid|gclid|dclid|msclkid|mc_.*|igsh|igshid|si|feature|ab_channel|pp|ref|ref_src|t|start|time_continue)$/i;
+  async function currentSettings() {
+    const settings = await getSettings();
+    await ready;
+    return settings;
+  }
 
+  async function getEntries() {
+    const { entries = {} } = await api.storage.local.get('entries');
+    return entries;
+  }
+
+  const THUMB_PREFIX = 'thumb:';
+  const thumbKey = (id) => THUMB_PREFIX + id;
+  const isThumbKey = (key) => key.startsWith(THUMB_PREFIX);
+  const thumbIdOf = (key) => key.slice(THUMB_PREFIX.length);
+
+  const IMG_URL = /^(https:\/\/|data:image\/(png|jpe?g|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon)[;,])/i;
+
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const progressOf = (e) => (e && e.duration && !e.live ? clamp(e.time / e.duration, 0, 1) : 0);
+
+  const MINUTE = 60;
+  const HOUR = 60 * MINUTE;
+  const DAY = 24 * HOUR;
   const pad = (n) => String(n).padStart(2, '0');
 
   function formatTime(sec) {
     if (sec == null || !Number.isFinite(sec)) return '-';
     const s = Math.max(0, Math.floor(sec));
-    const h = Math.floor(s / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const r = s % 60;
+    const h = Math.floor(s / HOUR);
+    const m = Math.floor((s % HOUR) / MINUTE);
+    const r = s % MINUTE;
     return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
   }
 
@@ -73,9 +88,9 @@
     const diff = Math.round((ts - now) / 1000);
     const abs = Math.abs(diff);
     if (abs < 45) return t('justNow');
-    if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute');
-    if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
-    if (abs < 86400 * 7) return rtf.format(Math.round(diff / 86400), 'day');
+    if (abs < HOUR) return rtf.format(Math.round(diff / MINUTE), 'minute');
+    if (abs < DAY) return rtf.format(Math.round(diff / HOUR), 'hour');
+    if (abs < 7 * DAY) return rtf.format(Math.round(diff / DAY), 'day');
     const d = new Date(ts);
     const opts = { day: 'numeric', month: 'short' };
     if (d.getFullYear() !== new Date(now).getFullYear()) opts.year = 'numeric';
@@ -90,10 +105,20 @@
     }
   }
 
-  /**
-   * Rozpoznaje nagranie po adresie. Klucz (key) służy do łączenia zapisów tego samego wideo,
-   * nawet jeśli adres różni się parametrami.
-   */
+  const IGNORED_PARAMS = /^(utm_.*|fbclid|gclid|dclid|msclkid|mc_.*|igsh|igshid|si|feature|ab_channel|pp|ref|ref_src|t|start|time_continue)$/i;
+
+  const video = (platform, id, extra) => Object.assign({ platform, id, key: `${platform}:${id}` }, extra);
+
+  function webPage(u, host) {
+    const params = [...u.searchParams]
+      .filter(([k]) => !IGNORED_PARAMS.test(k))
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    const qs = params.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
+    const spaRoute = /^#[!/]/.test(u.hash) ? u.hash : '';
+    const path = u.pathname.replace(/\/+$/, '') || '/';
+    return { platform: 'web', id: null, key: `web:${host}${path}${qs ? '?' + qs : ''}${spaRoute}` };
+  }
+
   function parseVideoUrl(raw) {
     let u;
     try {
@@ -102,92 +127,72 @@
       return null;
     }
     const host = u.hostname.toLowerCase().replace(/^(www|m)\./, '');
+    const path = u.pathname;
     let m;
 
     if (host === 'youtube.com' || host === 'music.youtube.com' || host === 'youtube-nocookie.com') {
       let id = u.searchParams.get('v');
-      if (!id && (m = u.pathname.match(/^\/(?:shorts|live|embed|v)\/([\w-]{11})/))) id = m[1];
+      if (!id && (m = path.match(/^\/(?:shorts|live|embed|v)\/([\w-]{11})/))) id = m[1];
       if (id && /^[\w-]{11}$/.test(id)) {
-        return { platform: 'youtube', id, key: 'youtube:' + id, list: u.searchParams.get('list'), music: host === 'music.youtube.com' };
+        return video('youtube', id, { list: u.searchParams.get('list'), music: host === 'music.youtube.com' });
       }
     }
-    if (host === 'youtu.be' && (m = u.pathname.match(/^\/([\w-]{11})/))) {
-      return { platform: 'youtube', id: m[1], key: 'youtube:' + m[1], list: u.searchParams.get('list'), music: false };
+    if (host === 'youtu.be' && (m = path.match(/^\/([\w-]{11})/))) {
+      return video('youtube', m[1], { list: u.searchParams.get('list'), music: false });
     }
     if (
-      (host === 'vimeo.com' && (m = u.pathname.match(/^\/(?:.*\/)?(\d{6,})(?:\/|$)/))) ||
-      (host === 'player.vimeo.com' && (m = u.pathname.match(/^\/video\/(\d+)/)))
+      (host === 'vimeo.com' && (m = path.match(/^\/(?:.*\/)?(\d{6,})(?:\/|$)/))) ||
+      (host === 'player.vimeo.com' && (m = path.match(/^\/video\/(\d+)/)))
     ) {
-      return { platform: 'vimeo', id: m[1], key: 'vimeo:' + m[1] };
+      return video('vimeo', m[1]);
     }
-    if (host === 'twitch.tv' && (m = u.pathname.match(/^\/videos\/(\d+)/))) {
-      return { platform: 'twitch', id: m[1], key: 'twitch:' + m[1] };
-    }
-    if (host === 'dailymotion.com' && (m = u.pathname.match(/^\/video\/([a-z0-9]+)/i))) {
-      return { platform: 'dailymotion', id: m[1], key: 'dailymotion:' + m[1] };
-    }
-    if (host === 'netflix.com' && (m = u.pathname.match(/^\/watch\/(\d+)/))) {
-      return { platform: 'netflix', id: m[1], key: 'netflix:' + m[1] };
-    }
-
-    const params = [...u.searchParams]
-      .filter(([k]) => !NOISE_PARAMS.test(k))
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    const qs = params.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
-    const route = /^#[!/]/.test(u.hash) ? u.hash : ''; // trasy aplikacji SPA (#/..., #!...)
-    const path = u.pathname.replace(/\/+$/, '') || '/';
-    return { platform: 'web', id: null, key: `web:${host}${path}${qs ? '?' + qs : ''}${route}` };
+    if (host === 'twitch.tv' && (m = path.match(/^\/videos\/(\d+)/))) return video('twitch', m[1]);
+    if (host === 'dailymotion.com' && (m = path.match(/^\/video\/([a-z0-9]+)/i))) return video('dailymotion', m[1]);
+    if (host === 'netflix.com' && (m = path.match(/^\/watch\/(\d+)/))) return video('netflix', m[1]);
+    return webPage(u, host);
   }
 
-  function twitchTime(t) {
-    const h = Math.floor(t / 3600);
-    const m = Math.floor((t % 3600) / 60);
-    const s = t % 60;
+  function twitchTime(sec) {
+    const h = Math.floor(sec / HOUR);
+    const m = Math.floor((sec % HOUR) / MINUTE);
+    const s = sec % MINUTE;
     return `${h}h${m}m${s}s`;
   }
 
-  /** Adres, który otwiera nagranie od zapisanego momentu (tam, gdzie serwis to wspiera). */
+  function youtubeUrl(info, sec) {
+    const u = new URL(info.music ? 'https://music.youtube.com/watch' : 'https://www.youtube.com/watch');
+    u.searchParams.set('v', info.id);
+    if (info.list) u.searchParams.set('list', info.list);
+    if (sec) u.searchParams.set('t', sec + 's');
+    return u;
+  }
+
+  function withTime(platform, raw, sec) {
+    const u = new URL(raw);
+    if (platform === 'vimeo') u.hash = sec ? `t=${sec}s` : '';
+    else if (!sec) return u;
+    else if (platform === 'twitch') u.searchParams.set('t', twitchTime(sec));
+    else if (platform === 'dailymotion') u.searchParams.set('start', String(sec));
+    else if (platform === 'netflix') u.searchParams.set('t', String(sec));
+    return u;
+  }
+
+  const TIME_IN_URL = new Set(['youtube', 'vimeo', 'twitch', 'dailymotion', 'netflix']);
+  const urlCarriesTime = (platform) => TIME_IN_URL.has(platform);
+
   function buildResumeUrl(raw, seconds) {
     const info = parseVideoUrl(raw);
-    const t = Math.max(0, Math.floor(seconds || 0));
-    if (!info) return raw;
+    if (!info || !urlCarriesTime(info.platform)) return raw;
+    const sec = Math.max(0, Math.floor(seconds || 0));
     try {
-      let u;
-      switch (info.platform) {
-        case 'youtube':
-          u = new URL(info.music ? 'https://music.youtube.com/watch' : 'https://www.youtube.com/watch');
-          u.searchParams.set('v', info.id);
-          if (info.list) u.searchParams.set('list', info.list);
-          if (t) u.searchParams.set('t', t + 's');
-          return u.href;
-        case 'vimeo':
-          u = new URL(raw);
-          u.hash = t ? `t=${t}s` : '';
-          return u.href;
-        case 'twitch':
-          u = new URL(raw);
-          if (t) u.searchParams.set('t', twitchTime(t));
-          return u.href;
-        case 'dailymotion':
-          u = new URL(raw);
-          if (t) u.searchParams.set('start', String(t));
-          return u.href;
-        case 'netflix':
-          u = new URL(raw);
-          if (t) u.searchParams.set('t', String(t));
-          return u.href;
-        default:
-          return raw;
-      }
+      return (info.platform === 'youtube' ? youtubeUrl(info, sec) : withTime(info.platform, raw, sec)).href;
     } catch {
       return raw;
     }
   }
 
-  /** Netflix psuje się przy ręcznym przewijaniu elementu <video>, więc tam zostaje tylko parametr t. */
   const needsScriptSeek = (platform) => platform !== 'netflix';
 
-  /** Z wyników wszystkich ramek wybiera najlepszy odtwarzacz i dane ramki głównej. */
   function pickBest(results) {
     let best = null;
     let top = null;
@@ -202,14 +207,8 @@
     return { best, top };
   }
 
-  const PAGE_VERSION = 5; // musi się zgadzać z VERSION w inject/page.js
   const MISSING = '__timemark:missing';
 
-  /**
-   * Wywołuje funkcję z inject/page.js w karcie. Skrypt wstrzykuje tylko do ramek,
-   * w których go jeszcze nie ma (monitor w okienku pyta co sekundę).
-   * Bez frameIds: wszystkie ramki, a gdy się nie da, tylko ramka główna.
-   */
   async function runInTab(tabId, name, args = [], frameIds) {
     const call = (target) =>
       api.scripting.executeScript({
@@ -218,7 +217,7 @@
           const tm = globalThis.__timemark;
           return tm && tm.v === version ? tm[fn](...fnArgs) : missing;
         },
-        args: [name, args, PAGE_VERSION, MISSING],
+        args: [name, args, VERSION, MISSING],
       });
     const run = async (target) => {
       const results = await call(target);
@@ -237,9 +236,6 @@
     }
   }
 
-  /* ---------- Osiągnięcia ---------- */
-
-  // stat: licznik w storage.local.stats, goal: ile trzeba, żeby odblokować. Nazwy i opisy: ach_<id> w _locales.
   const ACHIEVEMENTS = [
     { id: 'first-save', icon: 'bookmark', stat: 'saves', goal: 1 },
     { id: 'saves-10', icon: 'film', stat: 'saves', goal: 10 },
@@ -255,30 +251,39 @@
     { id: 'share', icon: 'share', stat: 'shares', goal: 1 },
   ].map((a) => {
     const key = 'ach_' + a.id.replace(/-/g, '_');
-    // Odczyt przy każdym użyciu, bo język może się zmienić w trakcie.
     return Object.defineProperties(a, {
       title: { get: () => t(key), enumerable: true },
       desc: { get: () => t(key + '_desc'), enumerable: true },
     });
   });
 
-  /** Postęp osiągnięcia: od 0 do goal. */
-  function achProgress(a, stats) {
-    if (!stats) return 0;
-    const list = (k) => (Array.isArray(stats[k]) ? stats[k].length : 0);
-    const value = a.stat === 'sites' ? list('sites') : a.stat === 'done' ? list('doneKeys') : Number(stats[a.stat]) || 0;
-    return Math.max(0, Math.min(a.goal, value));
+  const STAT_LISTS = { sites: 'sites', done: 'doneKeys' };
+
+  function statValue(stats, stat) {
+    const listKey = STAT_LISTS[stat];
+    if (!listKey) return Number(stats[stat]) || 0;
+    return Array.isArray(stats[listKey]) ? stats[listKey].length : 0;
   }
+
+  const achProgress = (a, stats) => (stats ? clamp(statValue(stats, a.stat), 0, a.goal) : 0);
 
   g.TM = {
     api,
+    VERSION,
+    IS_FIREFOX,
     get LANG() {
       return LANG;
     },
     LANGS,
     ready,
     useLanguage,
-    getSettings,
+    currentSettings,
+    getEntries,
+    thumbKey,
+    isThumbKey,
+    thumbIdOf,
+    IMG_URL,
+    progressOf,
     t,
     plural,
     formatTime,
@@ -286,6 +291,7 @@
     siteOf,
     parseVideoUrl,
     buildResumeUrl,
+    urlCarriesTime,
     needsScriptSeek,
     pickBest,
     runInTab,

@@ -1,6 +1,3 @@
-/* Timemark: okienko i widok listy w karcie.
-   Ciemna sala kinowa, ciepłe światło projektora, czas jak na liczniku taśmy. */
-
 :root {
   color-scheme: dark;
 
@@ -32,7 +29,6 @@
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* Promień koła i światła po najechaniu (sekcja Najechanie na końcu pliku). */
 @property --fx-fill {
   syntax: "<length>";
   inherits: false;
@@ -64,7 +60,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Światło projektora wpada z prawego górnego rogu i gaśnie ku dołowi. */
 body::before {
   content: "";
   position: fixed;
@@ -114,7 +109,6 @@ body:not(.page) .only-page {
   display: none;
 }
 
-/* Przy otwartym arkuszu okienko musi być na tyle wysokie, żeby go zmieścić. */
 body.sheet-open:not(.page) {
   min-height: 480px;
 }
@@ -126,8 +120,6 @@ body:is(.ach-open, .set-open):not(.page) {
 body.no-ach .ach-btn {
   display: none;
 }
-
-/* ---------- Nagłówek ---------- */
 
 .top {
   display: grid;
@@ -180,7 +172,6 @@ body.no-ach .ach-btn {
   transform: scale(0.92);
 }
 
-/* W nagłówku przyciski leżą na świetle projektora: ciemna płytka i obrys, żeby było je widać. */
 .top .icon-btn {
   width: 32px;
   height: 32px;
@@ -194,7 +185,6 @@ body.no-ach .ach-btn {
   height: 18px;
 }
 
-/* Kropka przy pucharze: są osiągnięcia, których jeszcze nie oglądano. */
 .ach-btn {
   position: relative;
 }
@@ -215,8 +205,6 @@ body.page .ach-btn.has-new::after {
   width: 9px;
   height: 9px;
 }
-
-/* ---------- Monitor: to, co gra teraz ---------- */
 
 .monitor {
   position: relative;
@@ -287,7 +275,6 @@ body.page .ach-btn.has-new::after {
   color: var(--amber);
 }
 
-/* Odtwarzanie: trzy słupki korektora, każdy w innym rytmie. */
 .eq {
   display: inline-flex;
   align-items: flex-end;
@@ -350,7 +337,6 @@ body.page .ach-btn.has-new::after {
   margin-top: 12px;
 }
 
-/* Licznik taśmy: zwężone cyfry w ciepłym świetle. */
 .mon-time .tc {
   font-size: 50px;
   font-stretch: condensed;
@@ -364,7 +350,6 @@ body.page .ach-btn.has-new::after {
   color: var(--mute);
 }
 
-/* Ścieżka z głowicą w kształcie z ikony: tu się zatrzymano. */
 .track {
   --p: 0;
   position: relative;
@@ -417,7 +402,6 @@ body.page .ach-btn.has-new::after {
   background: #ffc23d;
 }
 
-/* Głowica jedzie płynnie między odczytami, gdy monitor już wystartował. */
 .monitor.is-ticking .track-fill {
   transition: width 1s linear;
 }
@@ -426,7 +410,6 @@ body.page .ach-btn.has-new::after {
   transition: left 1s linear;
 }
 
-/* Zapis: głowica przybija znacznik. */
 .monitor.is-saved .track-head {
   animation: stamp 0.6s var(--ease-out);
 }
@@ -536,8 +519,6 @@ body.page .ach-btn.has-new::after {
   cursor: pointer;
 }
 
-/* ---------- Zakładki i wyszukiwanie ---------- */
-
 .filters {
   display: flex;
   align-items: flex-end;
@@ -594,7 +575,6 @@ body.page .ach-btn.has-new::after {
   color: var(--amber);
 }
 
-/* Pole wyszukiwania zajmuje miejsce, które zostaje obok zakładek. */
 .search {
   position: relative;
   flex: 1;
@@ -648,7 +628,6 @@ body.page .ach-btn.has-new::after {
   color: var(--amber);
 }
 
-/* Podpowiedź skrótu "/", dopóki pole jest puste i nieaktywne. */
 .search-key {
   position: absolute;
   right: 8px;
@@ -670,8 +649,6 @@ body.page .ach-btn.has-new::after {
   cursor: pointer;
   filter: invert(0.7);
 }
-
-/* ---------- Lista ---------- */
 
 .list-wrap {
   flex: 1;
@@ -761,9 +738,6 @@ body.page .ach-btn.has-new::after {
   object-fit: contain;
 }
 
-/* Wznowienie: kadr się przybliża pod lekkim przyciemnieniem, na środku wskakuje jasny krążek
-   z ciemnym trójkątem (czytelny na każdym kadrze), a wokół rysuje się bursztynowa obręcz.
-   Wciśnięcie wypełnia krążek bursztynem. */
 .thumb-play {
   position: absolute;
   inset: 0;
@@ -992,14 +966,10 @@ body.page .ach-btn.has-new::after {
   height: 17px;
 }
 
-
-/* ---------- Puste stany ---------- */
-
 .empty {
   padding: 4px 20px 26px;
 }
 
-/* Głowica czekająca na starcie taśmy; krawędzie znikają w ciemności sali. */
 .empty-art {
   display: block;
   width: calc(100% + 40px);
@@ -1064,8 +1034,6 @@ body.page .ach-btn.has-new::after {
   color: var(--ink);
 }
 
-/* ---------- Pasek z cofnięciem ---------- */
-
 .snack {
   position: fixed;
   left: 12px;
@@ -1104,8 +1072,6 @@ body.page .ach-btn.has-new::after {
   font-weight: 600;
   cursor: pointer;
 }
-
-/* ---------- Widok listy w karcie ---------- */
 
 body.page::before {
   background:
@@ -1256,8 +1222,6 @@ body.page .snack {
   translate: -50% 0;
 }
 
-/* ---------- Arkusz udostępniania ---------- */
-
 .sheet {
   max-width: none;
   max-height: none;
@@ -1275,7 +1239,7 @@ body.page .snack {
 }
 
 body:not(.page) .sheet {
-  width: 380px; /* tyle co okienko; okno przeglądarki bywa szersze niż treść */
+  width: 380px;
   margin: auto 0 0;
   border-width: 1px 0 0;
   border-radius: 18px 18px 0 0;
@@ -1439,8 +1403,6 @@ body.page .sheet[open] {
   background: var(--line);
 }
 
-/* ---------- Ustawienia ---------- */
-
 .set-body {
   max-height: 540px;
   overflow-y: auto;
@@ -1505,8 +1467,6 @@ body.page .set-body {
   margin: 0 10px 10px;
 }
 
-/* Przełącznik: włączony świeci bursztynem jak lampka w kabinie projekcyjnej.
-   Wciśnięty suwak rozciąga się w stronę, w którą zaraz pojedzie. */
 .switch {
   appearance: none;
   position: relative;
@@ -1592,7 +1552,6 @@ body.page .set-body {
   color: var(--danger);
 }
 
-/* Uzbrojony: pasek u dołu odmierza czas na drugie kliknięcie. */
 .set-btn.is-armed {
   border-color: var(--danger);
   background-color: rgba(255, 141, 114, 0.14);
@@ -1621,8 +1580,6 @@ body.page .set-body {
   font-size: 11.5px;
   color: var(--faint);
 }
-
-/* ---------- Stopka z wsparciem (widok w karcie) ---------- */
 
 .page-foot {
   display: flex;
@@ -1677,7 +1634,6 @@ body.page .set-body {
   gap: 8px;
 }
 
-/* Stopka okienka: autor i wsparcie. */
 .pop-foot {
   flex: none;
   display: flex;
@@ -1706,9 +1662,6 @@ body.page .set-body {
   width: 14px;
   height: 14px;
 }
-
-
-/* ---------- Osiągnięcia ---------- */
 
 .ach-sheet[open] {
   display: flex;
@@ -1869,13 +1822,11 @@ body.page .ach-list {
   background: linear-gradient(90deg, var(--amber-lo), #ffc54a);
 }
 
-/* Odblokowane od ostatniego oglądania panelu. */
 .ach.is-new {
   border-color: rgba(255, 182, 39, 0.22);
   background: rgba(255, 182, 39, 0.07);
 }
 
-/* Karta z nowym osiągnięciem. */
 .ach-pop {
   position: fixed;
   z-index: 10;
@@ -1965,11 +1916,6 @@ body.page .ach-pop {
   }
 }
 
-/* ---------- Najechanie ----------
-   Nic się nie unosi i nie rzuca cienia. Przycisk: kolor rozlewa się od kursora,
-   obrys i napis przechodzą w akcent. Wiersz listy: miękkie światło idzie za kursorem.
-   Pozycję kursora (--gx, --gy) ustawia popup.js na elementach z listy FX. */
-
 .btn-save,
 .btn-ghost,
 .snack-undo,
@@ -2001,7 +1947,6 @@ body.page .pill {
   --fx-c: rgba(255, 112, 150, 0.16);
 }
 
-/* Główny przycisk: bursztyn zostaje, od kursora rozjaśnienie, przez przycisk przelatuje odblask. */
 .btn-save {
   --fx-c: rgba(255, 255, 255, 0.26);
   position: relative;
@@ -2105,16 +2050,11 @@ body.page .pill {
   }
 }
 
-/* ---------- Ikony: krótki ruch po najechaniu ----------
-   Klasę .ico-go dodaje popup.js na czas jednej animacji, więc ruch zawsze kończy się w spoczynku.
-   Każda ikona rusza się po swojemu; części ikon to osobne ścieżki (ICONS w popup.js). */
-
 .ico-go > * {
   transform-box: fill-box;
   transform-origin: center;
 }
 
-/* łańcuch: ogniwa rozchodzą się i wskakują z powrotem */
 .ico-go[data-i="link"] > :first-child {
   animation: link-a 0.55s var(--spring);
 }
@@ -2135,7 +2075,6 @@ body.page .pill {
   }
 }
 
-/* ptaszek rysuje się od nowa */
 .ico-go[data-i="check"] > * {
   stroke-dasharray: 20;
   animation: draw 0.5s var(--fx-ease);
@@ -2147,7 +2086,6 @@ body.page .pill {
   }
 }
 
-/* kosz: pokrywa uchyla się na zawiasie */
 .ico-go[data-i="trash"] > :first-child {
   transform-origin: 100% 100%;
   animation: lid 0.6s var(--spring);
@@ -2159,7 +2097,6 @@ body.page .pill {
   }
 }
 
-/* strzałki: wylatują i wracają z drugiej strony */
 .ico-go[data-i="share"] > :first-child {
   animation: fly-up 0.6s var(--fx-ease);
 }
@@ -2190,7 +2127,6 @@ body.page .pill {
   }
 }
 
-/* cofnięcie do oglądanych: skręt w lewo */
 .ico-go[data-i="undo"] {
   animation: turn-back 0.55s var(--spring);
 }
@@ -2201,7 +2137,6 @@ body.page .pill {
   }
 }
 
-/* puchar kołysze się jak zawieszony medal */
 .ico-go[data-i="trophy"] {
   transform-origin: 50% 90%;
   animation: swing 0.75s var(--fx-ease);
@@ -2219,7 +2154,6 @@ body.page .pill {
   }
 }
 
-/* zamknięcie: ćwierć obrotu (krzyżyk po obrocie wygląda tak samo, więc nie skacze) */
 .ico-go[data-i="close"] {
   animation: quarter 0.45s var(--fx-ease);
 }
@@ -2230,7 +2164,6 @@ body.page .pill {
   }
 }
 
-/* zębatka: obrót o jeden ząb ze sprężyną (po obrocie wygląda tak samo, więc nie skacze) */
 .ico-go[data-i="gear"] {
   animation: cog 0.7s var(--spring);
 }
@@ -2241,7 +2174,6 @@ body.page .pill {
   }
 }
 
-/* serce bije dwa razy */
 .ico-go:is([data-i="heart"], [data-i="heartFill"]) {
   animation: beat 0.7s ease-out;
 }

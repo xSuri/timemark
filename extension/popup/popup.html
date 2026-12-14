@@ -15,14 +15,14 @@
         <h1 class="wordmark">Timemark</h1>
         <p class="page-lede" data-i18n="lede"></p>
         <div class="top-actions">
-          <button class="icon-btn pill ach-btn" id="achBtn" type="button">
+          <button class="icon-btn pill ach-btn" id="achBtn" type="button" data-icon="trophy">
             <span class="only-page"><span data-i18n="achievements"></span> <span class="count" id="achCount"></span></span>
           </button>
-          <button class="icon-btn pill" id="shareBtn" type="button" data-i18n-label="shareList">
+          <button class="icon-btn pill" id="shareBtn" type="button" data-icon="share" data-i18n-label="shareList">
             <span class="only-page" data-i18n="share"></span>
           </button>
-          <button class="icon-btn only-popup" id="openPage" type="button" data-i18n-label="openInTab"></button>
-          <button class="icon-btn pill" id="setBtn" type="button" data-i18n-label="settings">
+          <button class="icon-btn only-popup" id="openPage" type="button" data-icon="expand" data-i18n-label="openInTab"></button>
+          <button class="icon-btn pill" id="setBtn" type="button" data-icon="gear" data-i18n-label="settings">
             <span class="only-page" data-i18n="settings"></span>
           </button>
         </div>
@@ -64,7 +64,7 @@
           </button>
         </div>
         <label class="search">
-          <span class="search-icon" id="searchIcon"></span>
+          <span class="search-icon" data-icon="search"></span>
           <input id="search" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" data-i18n-aria="searchLabel" />
           <kbd class="search-key" aria-hidden="true">/</kbd>
         </label>
@@ -76,15 +76,15 @@
       </main>
 
       <footer class="pop-foot only-popup">
-        <a class="foot-link" id="ghLinkPop" href="https://github.com/xSuri" target="_blank" rel="noopener" data-i18n="authorOnGithub"></a>
-        <a class="foot-link is-heart" id="sponsorBtn" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener" data-i18n="support"></a>
+        <a class="foot-link" id="ghLinkPop" data-icon="github" href="https://github.com/xSuri" target="_blank" rel="noopener" data-i18n="authorOnGithub"></a>
+        <a class="foot-link is-heart" id="sponsorBtn" data-icon="heart" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener" data-i18n="support"></a>
       </footer>
 
       <footer class="page-foot only-page">
         <p data-i18n="pageFoot"></p>
         <div class="foot-actions">
-          <a class="btn-sponsor" id="ghLink" href="https://github.com/xSuri" target="_blank" rel="noopener" data-i18n="authorOnGithub"></a>
-          <a class="btn-sponsor is-heart" id="sponsorLink" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener" data-i18n="supportSponsors"></a>
+          <a class="btn-sponsor" id="ghLink" data-icon="github" href="https://github.com/xSuri" target="_blank" rel="noopener" data-i18n="authorOnGithub"></a>
+          <a class="btn-sponsor is-heart" id="sponsorLink" data-icon="heartFill" href="https://github.com/sponsors/xSuri" target="_blank" rel="noopener" data-i18n="supportSponsors"></a>
         </div>
       </footer>
     </div>
@@ -92,7 +92,7 @@
     <dialog class="sheet" id="shareSheet" aria-labelledby="shareTitle">
       <div class="sheet-head">
         <h2 id="shareTitle" data-i18n="shareList"></h2>
-        <button class="icon-btn" id="shareClose" type="button" data-i18n-label="close"></button>
+        <button class="icon-btn" id="shareClose" type="button" data-icon="close" data-i18n-label="close"></button>
       </div>
       <div class="seg" role="radiogroup" data-i18n-aria="whichRecordings">
         <button type="button" role="radio" data-scope="watching"><span data-i18n="tabWatching"></span> <span class="count"></span></button>
@@ -100,20 +100,24 @@
         <button type="button" role="radio" data-scope="all"><span data-i18n="scopeAll"></span> <span class="count"></span></button>
       </div>
       <div class="share-actions">
-        <button class="share-act" type="button" data-act="text" data-icon="copy">
+        <button class="share-act" type="button" data-act="text">
+          <span class="share-ico" data-icon="copy"></span>
           <span class="share-label" data-i18n="copyText"></span>
           <span class="share-desc" data-i18n="copyTextDesc"></span>
         </button>
-        <button class="share-act" type="button" data-act="md" data-icon="markdown">
+        <button class="share-act" type="button" data-act="md">
+          <span class="share-ico" data-icon="markdown"></span>
           <span class="share-label" data-i18n="copyMd"></span>
           <span class="share-desc" data-i18n="copyMdDesc"></span>
         </button>
         <div class="share-sep" role="separator"></div>
-        <button class="share-act" type="button" data-act="html" data-icon="download">
+        <button class="share-act" type="button" data-act="html">
+          <span class="share-ico" data-icon="download"></span>
           <span class="share-label" data-i18n="downloadPage"></span>
           <span class="share-desc" data-i18n="downloadPageDesc"></span>
         </button>
-        <button class="share-act" type="button" data-act="import" data-icon="upload" data-scope-free>
+        <button class="share-act" type="button" data-act="import" data-scope-free>
+          <span class="share-ico" data-icon="upload"></span>
           <span class="share-label" data-i18n="importList"></span>
           <span class="share-desc" data-i18n="importListDesc"></span>
         </button>
@@ -124,7 +128,7 @@
     <dialog class="sheet ach-sheet" id="achSheet" aria-labelledby="achTitle">
       <div class="sheet-head">
         <h2 id="achTitle" data-i18n="achievements"></h2>
-        <button class="icon-btn" id="achClose" type="button" data-i18n-label="close"></button>
+        <button class="icon-btn" id="achClose" type="button" data-icon="close" data-i18n-label="close"></button>
       </div>
       <div class="ach-summary">
         <p class="ach-score"><span class="tc" id="achDone">0</span> <span class="tc-of" id="achTotal"></span></p>
@@ -136,7 +140,7 @@
     <dialog class="sheet set-sheet" id="setSheet" aria-labelledby="setTitle">
       <div class="sheet-head">
         <h2 id="setTitle" data-i18n="settings"></h2>
-        <button class="icon-btn" id="setClose" type="button" data-i18n-label="close"></button>
+        <button class="icon-btn" id="setClose" type="button" data-icon="close" data-i18n-label="close"></button>
       </div>
       <div class="set-body">
         <section class="set-group">

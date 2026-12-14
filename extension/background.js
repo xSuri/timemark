@@ -1,44 +1,47 @@
-/*
- * Timemark: tło rozszerzenia.
- * Chrome: service worker (importScripts). Firefox: strona zdarzeń z lib/shared.js załadowanym wcześniej.
- */
 if (typeof importScripts === 'function') importScripts('lib/shared.js');
 
 const { api, t } = TM;
-const IS_FIREFOX = api.runtime.getURL('').startsWith('moz-extension:');
 const COLOR = { marker: '#FFB627', ink: '#241505', alert: '#FF8D72' };
-const DONE_RATIO = 0.95; // zapis pod sam koniec = obejrzane
 const MENU = {
   save: 'tm-save',
   saveTab: 'tm-save-tab',
   saveAction: 'tm-save-action',
   openList: 'tm-open-list',
 };
-
-/* ---------- Menu kontekstowe ---------- */
+const STATUSES = ['watching', 'done'];
+const DONE_RATIO = 0.95;
+const MIN_SEEK_TIME = 2;
+const LONG_VIDEO = 2 * 60 * 60;
+const NIGHT_END_HOUR = 4;
+const BADGE_MS = 2500;
+const PENDING_TTL = 2 * 60 * 1000;
+const MAX_FAVICON_URL = 4096;
+const MAX_TITLE = 300;
+const MAX_IMAGE_URL = 300000;
+const MAX_IMPORT = 5000;
+const MAX_IMPORT_THUMB = 200000;
+const STAT_LIST_LIMIT = 20;
+const THUMB = { width: 320, minHeight: 120, maxHeight: 240, minCropWidth: 60, minCropHeight: 40, sampleStep: 37, darkLimit: 10 };
+const THUMB_DATA = /^data:image\/(jpeg|png|webp);base64,/;
+const PAGE_LABELS = ['toastResumed', 'newAchievement', 'newAchievements', 'live'];
 
 function createMenu(props) {
   try {
     api.contextMenus.create(props, () => void api.runtime.lastError);
-  } catch {
-    /* kontekst nieobsługiwany w tej przeglądarce */
-  }
+  } catch {}
 }
 
 async function setupMenus() {
   await TM.ready;
   try {
     await api.contextMenus.removeAll();
-  } catch {
-    /* pierwsze uruchomienie */
-  }
+  } catch {}
   createMenu({
     id: MENU.save,
     title: t('menuSave'),
     contexts: ['page', 'frame', 'video', 'audio', 'link', 'image', 'selection'],
   });
-  // Menu na karcie istnieje tylko w Firefoksie, Chrome nie pozwala rozszerzeniom go zmieniać.
-  if (IS_FIREFOX) createMenu({ id: MENU.saveTab, title: t('menuSave'), contexts: ['tab'] });
+  if (TM.IS_FIREFOX) createMenu({ id: MENU.saveTab, title: t('menuSave'), contexts: ['tab'] });
   createMenu({ id: MENU.saveAction, title: t('menuSaveAction'), contexts: ['action'] });
   createMenu({ id: MENU.openList, title: t('openInTab'), contexts: ['action'] });
   api.action.setTitle({ title: t('actionTitle') }).catch(() => {});
@@ -46,16 +49,14 @@ async function setupMenus() {
 
 api.runtime.onInstalled.addListener(() => {
   void setupMenus();
-  // Po instalacji lub aktualizacji osiągnięcia uzupełniają się z tego, co już jest na liście.
   void track('init');
 });
 api.runtime.onStartup.addListener(setupMenus);
 
-// Zmiana języka w ustawieniach: menu dostaje nowe teksty od razu.
 api.storage.onChanged.addListener(async (changes, area) => {
   const change = area === 'local' && changes.settings;
-  if (!change || (change.oldValue || {}).lang === (change.newValue || {}).lang) return;
-  await TM.useLanguage((change.newValue || {}).lang);
+  if (!change || change.oldValue?.lang === change.newValue?.lang) return;
+  await TM.useLanguage(change.newValue?.lang);
   await setupMenus();
 });
 
@@ -70,92 +71,140 @@ api.commands.onCommand.addListener(async (command, tab) => {
   void saveFromTab(tab, { via: 'shortcut' });
 });
 
-/* ---------- Magazyn ---------- */
-
 let queue = Promise.resolve();
-/** Zmiany listy idą po kolei, żeby dwa szybkie zapisy się nie nadpisały. */
 const serial = (fn) => (queue = queue.then(fn, fn));
-
-async function getEntries() {
-  const { entries = {} } = await api.storage.local.get('entries');
-  return entries;
-}
-
-/* ---------- Zapis momentu ---------- */
 
 async function flashBadge(tabId, text, color = COLOR.marker) {
   try {
     await api.action.setBadgeBackgroundColor({ tabId, color });
     if (api.action.setBadgeTextColor) await api.action.setBadgeTextColor({ tabId, color: COLOR.ink });
     await api.action.setBadgeText({ tabId, text });
-    setTimeout(() => api.action.setBadgeText({ tabId, text: '' }).catch(() => {}), 2500);
-  } catch {
-    /* karta zamknięta */
-  }
+    setTimeout(() => api.action.setBadgeText({ tabId, text: '' }).catch(() => {}), BADGE_MS);
+  } catch {}
 }
 
 async function blobToDataUrl(blob) {
+  const CHUNK = 0x8000;
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  for (let i = 0; i < bytes.length; i += CHUNK) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
   return `data:${blob.type};base64,${btoa(bin)}`;
 }
 
-/** Kadr z miejsca, w którym zatrzymano nagranie: zrzut widocznej karty przycięty do odtwarzacza. */
-async function captureThumb(tab, rect, dpr) {
-  const shot = await api.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 88 });
-  const bitmap = await createImageBitmap(await (await fetch(shot)).blob());
-  // Tylko widoczna część odtwarzacza (px CSS * gęstość pikseli = px zrzutu).
+function visibleCrop(rect, dpr, bitmap) {
   const x = Math.round(Math.max(0, rect.x) * dpr);
   const y = Math.round(Math.max(0, rect.y) * dpr);
   const w = Math.min(bitmap.width, Math.round((rect.x + rect.w) * dpr)) - x;
   const h = Math.min(bitmap.height, Math.round((rect.y + rect.h) * dpr)) - y;
-  if (w < 60 || h < 40) {
-    bitmap.close?.();
-    return null;
-  }
+  return w < THUMB.minCropWidth || h < THUMB.minCropHeight ? null : { x, y, w, h };
+}
 
-  const W = 320;
-  const H = Math.min(240, Math.max(120, Math.round((W * h) / w)));
-  const canvas = new OffscreenCanvas(W, H);
-  const ctx = canvas.getContext('2d');
-  // Kadr 16:9 (lub zbliżony) bez zniekształceń, przycięty do środka.
-  const scale = Math.max(W / w, H / h);
-  const sw = W / scale;
-  const sh = H / scale;
-  ctx.drawImage(bitmap, x + (w - sw) / 2, y + (h - sh) / 2, sw, sh, 0, 0, W, H);
-  bitmap.close?.();
+function drawCentered(bitmap, { x, y, w, h }) {
+  const width = THUMB.width;
+  const height = Math.min(THUMB.maxHeight, Math.max(THUMB.minHeight, Math.round((width * h) / w)));
+  const canvas = new OffscreenCanvas(width, height);
+  const scale = Math.max(width / w, height / h);
+  const sw = width / scale;
+  const sh = height / scale;
+  canvas.getContext('2d').drawImage(bitmap, x + (w - sw) / 2, y + (h - sh) / 2, sw, sh, 0, 0, width, height);
+  return canvas;
+}
 
-  // Materiały z DRM (Netflix, Disney+) dają czarny zrzut, wtedy lepszy jest obrazek strony.
-  const px = ctx.getImageData(0, 0, W, H).data;
+function isNearlyBlack(canvas) {
+  const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
   let sum = 0;
   let n = 0;
-  for (let i = 0; i < px.length; i += 4 * 37) {
+  for (let i = 0; i < px.length; i += 4 * THUMB.sampleStep) {
     sum += px[i] * 0.2126 + px[i + 1] * 0.7152 + px[i + 2] * 0.0722;
     n++;
   }
-  if (sum / n < 10) return null;
+  return sum / n < THUMB.darkLimit;
+}
 
+async function captureThumb(tab, rect, dpr) {
+  const shot = await api.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 88 });
+  const bitmap = await createImageBitmap(await (await fetch(shot)).blob());
+  const crop = visibleCrop(rect, dpr, bitmap);
+  const canvas = crop && drawCentered(bitmap, crop);
+  bitmap.close?.();
+  if (!canvas || isNearlyBlack(canvas)) return null;
   return blobToDataUrl(await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.72 }));
 }
 
-/** Pozycja odtwarzacza względem karty, także gdy siedzi w osadzonej ramce (iframe). */
+function samePage(a, b) {
+  try {
+    const x = new URL(a);
+    const y = new URL(b);
+    return x.origin === y.origin && x.pathname === y.pathname;
+  } catch {
+    return false;
+  }
+}
+
 function absoluteRect(best, top) {
   if (best.frameId === 0) return best.media.rect;
   const frames = (top && top.meta && top.meta.frames) || [];
-  const same = (a, b) => {
-    try {
-      const x = new URL(a);
-      const y = new URL(b);
-      return x.origin === y.origin && x.pathname === y.pathname;
-    } catch {
-      return false;
-    }
-  };
-  const f = frames.find((fr) => same(fr.src, best.url));
+  const f = frames.find((frame) => samePage(frame.src, best.url));
   if (!f) return null;
   const r = best.media.rect;
   return { x: f.x + r.x, y: f.y + r.y, w: Math.min(r.w, f.w), h: Math.min(r.h, f.h) };
+}
+
+async function thumbOf(tab, best, top) {
+  if (best.media.kind !== 'video' || !tab.active) return null;
+  const rect = absoluteRect(best, top);
+  if (!rect) return null;
+  await TM.runInTab(tab.id, 'hideToast', [], [0]).catch(() => {});
+  return captureThumb(tab, rect, top?.meta?.dpr || 1).catch(() => null);
+}
+
+function storeEntry(tab, best, top, thumb, autoDone) {
+  const { media } = best;
+  const meta = (top && top.meta) || {};
+  const pageUrl = (top && top.url) || tab.url;
+  const info = TM.parseVideoUrl(pageUrl) || { platform: 'web', key: 'web:' + pageUrl, id: null };
+
+  return serial(async () => {
+    const entries = await TM.getEntries();
+    const previous = Object.values(entries).find((e) => e.key === info.key) || null;
+    const hadThumb = !!(previous && previous.hasThumb);
+    const id = previous ? previous.id : crypto.randomUUID();
+    const now = Date.now();
+    const finished = autoDone && !!media.duration && media.time / media.duration >= DONE_RATIO;
+
+    const entry = {
+      id,
+      key: info.key,
+      platform: info.platform,
+      url: pageUrl,
+      title: meta.title || tab.title || TM.siteOf(pageUrl),
+      site: TM.siteOf(pageUrl),
+      favicon: tab.favIconUrl && tab.favIconUrl.length < MAX_FAVICON_URL ? tab.favIconUrl : meta.favicon || '',
+      image: info.platform === 'youtube' ? `https://i.ytimg.com/vi/${info.id}/mqdefault.jpg` : meta.image || '',
+      time: media.time,
+      duration: media.duration,
+      live: !!media.live,
+      kind: media.kind,
+      status: finished ? 'done' : 'watching',
+      hasThumb: !!thumb || hadThumb,
+      createdAt: previous ? previous.createdAt : now,
+      updatedAt: now,
+    };
+    entries[id] = entry;
+
+    try {
+      await api.storage.local.set(thumb ? { entries, [TM.thumbKey(id)]: thumb } : { entries });
+    } catch {
+      entry.hasThumb = hadThumb;
+      await api.storage.local.set({ entries });
+    }
+    return { entry, previous };
+  });
+}
+
+function savedLabel(entry, previous) {
+  if (entry.status === 'done') return 'toastSavedDone';
+  return previous ? 'toastUpdated' : 'toastSaved';
 }
 
 async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
@@ -170,10 +219,8 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
   }
 
   const { best, top } = TM.pickBest(results);
-  const settings = await TM.getSettings();
-  await TM.ready;
-  const toast = (payload) =>
-    silent ? null : TM.runInTab(tab.id, 'toast', [{ ...payload, labels: pageLabels() }], [0]).catch(() => {});
+  const settings = await TM.currentSettings();
+  const toast = (payload) => (silent ? null : showToast(tab.id, payload));
 
   if (!best) {
     toast({ tone: 'error', label: t('toastNoMedia'), detail: t('toastNoMediaDetail') });
@@ -186,66 +233,13 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
     return { ok: false, reason: 'ad' };
   }
 
-  const media = best.media;
-  const meta = (top && top.meta) || {};
-  const pageUrl = (top && top.url) || tab.url;
-  const info = TM.parseVideoUrl(pageUrl) || { platform: 'web', key: 'web:' + pageUrl, id: null };
-
-  // Kadr trzeba zrobić przed pokazaniem powiadomienia, żeby go nie złapać.
-  let thumb = null;
-  if (settings.thumbs && media.kind === 'video' && tab.active) {
-    const rect = absoluteRect(best, top);
-    if (rect) {
-      await TM.runInTab(tab.id, 'hideToast', [], [0]).catch(() => {});
-      thumb = await captureThumb(tab, rect, meta.dpr || 1).catch(() => null);
-    }
-  }
-
-  const outcome = await serial(async () => {
-    const entries = await getEntries();
-    const previous = Object.values(entries).find((e) => e.key === info.key) || null;
-    const id = previous ? previous.id : crypto.randomUUID();
-    const now = Date.now();
-    const finished = settings.autoDone && !!media.duration && media.time / media.duration >= DONE_RATIO;
-    const favicon = tab.favIconUrl && tab.favIconUrl.length < 4096 ? tab.favIconUrl : meta.favicon || '';
-
-    const entry = {
-      id,
-      key: info.key,
-      platform: info.platform,
-      url: pageUrl,
-      title: meta.title || tab.title || TM.siteOf(pageUrl),
-      site: TM.siteOf(pageUrl),
-      favicon,
-      image: info.platform === 'youtube' ? `https://i.ytimg.com/vi/${info.id}/mqdefault.jpg` : meta.image || '',
-      time: media.time,
-      duration: media.duration,
-      live: !!media.live,
-      kind: media.kind,
-      status: finished ? 'done' : 'watching',
-      hasThumb: !!thumb || !!(previous && previous.hasThumb),
-      createdAt: previous ? previous.createdAt : now,
-      updatedAt: now,
-    };
-    entries[id] = entry;
-
-    try {
-      await api.storage.local.set(thumb ? { entries, ['thumb:' + id]: thumb } : { entries });
-    } catch {
-      // Brak miejsca na kadr: zapisz sam moment.
-      entry.hasThumb = !!(previous && previous.hasThumb);
-      await api.storage.local.set({ entries });
-    }
-    return { entry, previous };
-  });
-
-  const { entry, previous } = outcome;
+  const thumb = settings.thumbs ? await thumbOf(tab, best, top) : null;
+  const { entry, previous } = await storeEntry(tab, best, top, thumb, settings.autoDone);
   const fresh = await track('save', { entry, previous, via });
-  // Wyłączone powiadomienia: zostaje znaczek na ikonie (błędy wyżej pokazują się zawsze).
   if (settings.toasts) {
     toast({
       tone: 'ok',
-      label: t(entry.status === 'done' ? 'toastSavedDone' : previous ? 'toastUpdated' : 'toastSaved'),
+      label: t(savedLabel(entry, previous)),
       time: entry.time,
       duration: entry.duration,
       live: entry.live,
@@ -257,28 +251,42 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
   return { ok: true, entry, previous: previous ? { time: previous.time, updatedAt: previous.updatedAt } : null };
 }
 
-/* ---------- Wznawianie ---------- */
+const pageLabels = () => Object.fromEntries(PAGE_LABELS.map((key) => [key, t(key)]));
+
+function showToast(tabId, payload) {
+  return TM.runInTab(tabId, 'toast', [{ ...payload, labels: pageLabels() }], [0]).catch(() => {});
+}
+
+async function seekInTab(tabId, time, achievements) {
+  const settings = await TM.currentSettings();
+  TM.runInTab(tabId, 'seek', [time, { achievements, toast: settings.toasts, labels: pageLabels() }]).catch(() => {});
+}
+
+async function findTab(key) {
+  const tabs = await api.tabs.query({});
+  return tabs.find((tab) => tab.url && TM.parseVideoUrl(tab.url)?.key === key);
+}
+
+async function focusTab(tab) {
+  await api.tabs.update(tab.id, { active: true });
+  await api.windows.update(tab.windowId, { focused: true });
+}
 
 async function openEntry(id) {
-  const entries = await getEntries();
-  const entry = entries[id];
+  const entry = (await TM.getEntries())[id];
   if (!entry) return { ok: false, reason: 'missing' };
 
   const resumeUrl = TM.buildResumeUrl(entry.url, entry.time);
   const scriptSeek = TM.needsScriptSeek(entry.platform);
   const fresh = await track('resume');
-  const settings = await TM.getSettings();
-  await TM.ready;
+  const settings = await TM.currentSettings();
   const achievements = settings.toasts && settings.achievements ? announce(fresh) : [];
 
-  // Jeśli to nagranie jest już otwarte, przełącz się na nie zamiast otwierać duplikat.
-  const tabs = await api.tabs.query({});
-  const open = tabs.find((t) => t.url && TM.parseVideoUrl(t.url)?.key === entry.key);
+  const open = await findTab(entry.key);
   if (open) {
-    await api.tabs.update(open.id, { active: true });
-    await api.windows.update(open.windowId, { focused: true });
+    await focusTab(open);
     if (scriptSeek) {
-      TM.runInTab(open.id, 'seek', [entry.time, await seekOptions(achievements)]).catch(() => {});
+      await seekInTab(open.id, entry.time, achievements);
     } else {
       if (achievements.length) await setPending(open.id, null, achievements);
       await api.tabs.update(open.id, { url: resumeUrl });
@@ -287,58 +295,47 @@ async function openEntry(id) {
   }
 
   const tab = await api.tabs.create({ url: resumeUrl });
-  const seek = scriptSeek && entry.time >= 2;
+  const seek = scriptSeek && entry.time >= MIN_SEEK_TIME;
   if (seek || achievements.length) await setPending(tab.id, seek ? entry.time : null, achievements);
   return { ok: true };
 }
 
+const pendingKey = (tabId) => 'seek:' + tabId;
+
 api.tabs.onUpdated.addListener((tabId, change) => {
-  if (change.status === 'complete') void consumePendingSeek(tabId);
+  if (change.status === 'complete') void consumePending(tabId);
 });
 
 api.tabs.onRemoved.addListener((tabId) => {
-  api.storage.session.remove('seek:' + tabId).catch(() => {});
+  api.storage.session.remove(pendingKey(tabId)).catch(() => {});
 });
 
-/** Po załadowaniu karty: przewiń (jeśli trzeba) i pokaż odblokowane osiągnięcie. */
 function setPending(tabId, time, achievements) {
-  return api.storage.session.set({ ['seek:' + tabId]: { time, achievements, at: Date.now() } });
+  return api.storage.session.set({ [pendingKey(tabId)]: { time, achievements, at: Date.now() } });
 }
 
-async function consumePendingSeek(tabId) {
-  const key = 'seek:' + tabId;
+async function consumePending(tabId) {
+  const key = pendingKey(tabId);
   const pending = (await api.storage.session.get(key))[key];
   if (!pending) return;
   await api.storage.session.remove(key);
-  if (Date.now() - pending.at > 120000) return;
+  if (Date.now() - pending.at > PENDING_TTL) return;
   const achievements = Array.isArray(pending.achievements) ? pending.achievements : [];
-  // Skrypt na stronie sam czeka na odtwarzacz i sam pokazuje powiadomienie.
-  if (pending.time != null) TM.runInTab(tabId, 'seek', [pending.time, await seekOptions(achievements)]).catch(() => {});
-  else if (achievements.length) TM.runInTab(tabId, 'toast', [{ tone: 'ok', achievements, labels: pageLabels() }], [0]).catch(() => {});
-}
-
-/** Teksty powiadomienia na stronie w języku z ustawień (skrypt strony zna tylko język przeglądarki). */
-const pageLabels = () => Object.fromEntries(['toastResumed', 'newAchievement', 'newAchievements', 'live'].map((k) => [k, t(k)]));
-
-async function seekOptions(achievements) {
-  const settings = await TM.getSettings();
-  await TM.ready;
-  return { achievements, toast: settings.toasts, labels: pageLabels() };
+  if (pending.time != null) await seekInTab(tabId, pending.time, achievements);
+  else if (achievements.length) showToast(tabId, { tone: 'ok', achievements });
 }
 
 async function openList() {
   await api.tabs.create({ url: api.runtime.getURL('popup/popup.html?view=page') });
 }
 
-/* ---------- Edycja listy ---------- */
-
 async function updateEntry(id, patch) {
   const res = await serial(async () => {
-    const entries = await getEntries();
+    const entries = await TM.getEntries();
     const entry = entries[id];
     if (!entry) return { ok: false, reason: 'missing' };
     const wasDone = entry.status === 'done';
-    if (patch && (patch.status === 'watching' || patch.status === 'done')) entry.status = patch.status;
+    if (patch && STATUSES.includes(patch.status)) entry.status = patch.status;
     await api.storage.local.set({ entries });
     return { ok: true, entry, becameDone: !wasDone && entry.status === 'done' };
   });
@@ -348,23 +345,22 @@ async function updateEntry(id, patch) {
 
 async function deleteEntry(id) {
   return serial(async () => {
-    const entries = await getEntries();
+    const entries = await TM.getEntries();
     const entry = entries[id];
     if (!entry) return { ok: false, reason: 'missing' };
-    const thumbKey = 'thumb:' + id;
-    const thumb = (await api.storage.local.get(thumbKey))[thumbKey] || null;
+    const key = TM.thumbKey(id);
+    const thumb = (await api.storage.local.get(key))[key] || null;
     delete entries[id];
     await api.storage.local.set({ entries });
-    await api.storage.local.remove(thumbKey);
+    await api.storage.local.remove(key);
     return { ok: true, entry, thumb };
   });
 }
 
-/** Usuwa wszystkie nagrania i kadry; osiągnięcia i ustawienia zostają. */
 async function clearEntries() {
   return serial(async () => {
     const all = await api.storage.local.get(null);
-    await api.storage.local.remove(['entries', ...Object.keys(all).filter((k) => k.startsWith('thumb:'))]);
+    await api.storage.local.remove(['entries', ...Object.keys(all).filter((key) => TM.isThumbKey(key))]);
     return { ok: true };
   });
 }
@@ -374,21 +370,19 @@ async function restoreEntry(entry, thumb) {
     return { ok: false, reason: 'invalid' };
   }
   return serial(async () => {
-    const entries = await getEntries();
+    const entries = await TM.getEntries();
     entries[entry.id] = entry;
     const write = { entries };
-    if (typeof thumb === 'string' && thumb.startsWith('data:image/')) write['thumb:' + entry.id] = thumb;
+    if (typeof thumb === 'string' && thumb.startsWith('data:image/')) write[TM.thumbKey(entry.id)] = thumb;
     await api.storage.local.set(write);
     return { ok: true };
   });
 }
 
-/* ---------- Import listy z pliku ---------- */
+const validNumber = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+const validImage = (v) => (typeof v === 'string' && v.length < MAX_IMAGE_URL && TM.IMG_URL.test(v) ? v : '');
+const validThumb = (v) => typeof v === 'string' && v.length < MAX_IMPORT_THUMB && THUMB_DATA.test(v);
 
-const IMG_URL = /^(https:\/\/|data:image\/(png|jpe?g|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon)[;,])/i;
-const THUMB_DATA = /^data:image\/(jpeg|png|webp);base64,/;
-
-/** Plik pochodzi od innej osoby: bierzemy tylko znane pola, z kontrolą typów i długości. */
 function sanitizeImported(raw, now) {
   if (!raw || typeof raw !== 'object') return null;
   let url;
@@ -400,10 +394,8 @@ function sanitizeImported(raw, now) {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
   const info = TM.parseVideoUrl(url.href);
   if (!info) return null;
-  const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
-  const img = (v) => (typeof v === 'string' && v.length < 300000 && IMG_URL.test(v) ? v : '');
-  const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 300) : '';
-  const updatedAt = num(raw.updatedAt);
+  const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, MAX_TITLE) : '';
+  const updatedAt = validNumber(raw.updatedAt);
   return {
     id: crypto.randomUUID(),
     key: info.key,
@@ -411,10 +403,10 @@ function sanitizeImported(raw, now) {
     url: url.href,
     title: title || TM.siteOf(url.href),
     site: TM.siteOf(url.href),
-    favicon: img(raw.favicon),
-    image: img(raw.image),
-    time: num(raw.time) || 0,
-    duration: num(raw.duration),
+    favicon: validImage(raw.favicon),
+    image: validImage(raw.image),
+    time: validNumber(raw.time) || 0,
+    duration: validNumber(raw.duration),
     live: raw.live === true,
     kind: raw.kind === 'audio' ? 'audio' : 'video',
     status: raw.status === 'done' ? 'done' : 'watching',
@@ -424,11 +416,10 @@ function sanitizeImported(raw, now) {
   };
 }
 
-/** Dodaje nagrania z pliku. Te, które już są na liście, zostają bez zmian. */
 async function importEntries(list) {
   if (!Array.isArray(list)) return { ok: false, reason: 'invalid' };
   return serial(async () => {
-    const entries = await getEntries();
+    const entries = await TM.getEntries();
     const keys = new Set(Object.values(entries).map((e) => e.key));
     const thumbs = {};
     const now = Date.now();
@@ -436,7 +427,7 @@ async function importEntries(list) {
     let skipped = 0;
     let invalid = 0;
 
-    for (const raw of list.slice(0, 5000)) {
+    for (const raw of list.slice(0, MAX_IMPORT)) {
       const entry = sanitizeImported(raw, now);
       if (!entry) {
         invalid++;
@@ -447,9 +438,9 @@ async function importEntries(list) {
         continue;
       }
       keys.add(entry.key);
-      if (typeof raw.thumb === 'string' && raw.thumb.length < 200000 && THUMB_DATA.test(raw.thumb)) {
+      if (validThumb(raw.thumb)) {
         entry.hasThumb = true;
-        thumbs['thumb:' + entry.id] = raw.thumb;
+        thumbs[TM.thumbKey(entry.id)] = raw.thumb;
       }
       entries[entry.id] = entry;
       added++;
@@ -458,31 +449,29 @@ async function importEntries(list) {
     try {
       await api.storage.local.set({ entries, ...thumbs });
     } catch {
-      // Za mało miejsca na kadry: zapisz same nagrania.
-      for (const e of Object.values(entries)) if (thumbs['thumb:' + e.id]) e.hasThumb = false;
+      for (const e of Object.values(entries)) if (thumbs[TM.thumbKey(e.id)]) e.hasThumb = false;
       await api.storage.local.set({ entries });
     }
     return { ok: true, added, skipped, invalid };
   });
 }
 
-/* ---------- Osiągnięcia ---------- */
-
-const KEEP = 20; // wystarczy do najwyższego progu, a lista się nie rozrasta
-
 function addUnique(list, value) {
-  if (value && !list.includes(value) && list.length < KEEP) list.push(value);
+  if (value && !list.includes(value) && list.length < STAT_LIST_LIMIT) list.push(value);
 }
 
-/** Liczniki odtworzone z listy, dla osób, które zapisywały momenty przed pojawieniem się osiągnięć. */
+function countSave(stats, entry) {
+  stats.saves++;
+  addUnique(stats.sites, entry.site);
+  if (entry.live) stats.live = 1;
+  else if (entry.time >= LONG_VIDEO) stats.long = 1;
+}
+
 function seedStats(entries) {
   const stats = { v: 1, saves: 0, resumes: 0, shares: 0, shortcut: 0, night: 0, long: 0, live: 0, sites: [], doneKeys: [] };
   for (const e of Object.values(entries || {})) {
-    stats.saves++;
-    addUnique(stats.sites, e.site);
+    countSave(stats, e);
     if (e.status === 'done') addUnique(stats.doneKeys, e.key);
-    if (e.live) stats.live = 1;
-    else if (e.time >= 7200) stats.long = 1;
   }
   return stats;
 }
@@ -490,13 +479,10 @@ function seedStats(entries) {
 function applyEvent(stats, event, data) {
   if (event === 'save') {
     const { entry, previous, via } = data;
-    stats.saves++;
-    addUnique(stats.sites, entry.site);
-    if (new Date().getHours() < 4) stats.night = 1;
-    if (entry.live) stats.live = 1;
-    else if (entry.time >= 7200) stats.long = 1;
+    countSave(stats, entry);
+    if (new Date().getHours() < NIGHT_END_HOUR) stats.night = 1;
     if (via === 'shortcut') stats.shortcut = 1;
-    if (entry.status === 'done' && !(previous && previous.status === 'done')) addUnique(stats.doneKeys, entry.key);
+    if (entry.status === 'done' && previous?.status !== 'done') addUnique(stats.doneKeys, entry.key);
   } else if (event === 'done') {
     addUnique(stats.doneKeys, data.entry.key);
   } else if (event === 'resume') {
@@ -508,7 +494,6 @@ function applyEvent(stats, event, data) {
 
 let achQueue = Promise.resolve();
 
-/** Liczy zdarzenie i zwraca osiągnięcia odblokowane właśnie teraz. Osobna kolejka niż lista, żeby się nie blokowały. */
 function track(event, data = {}) {
   const run = async () => {
     const got = await api.storage.local.get(['stats', 'achievements', 'entries']);
@@ -531,10 +516,7 @@ function track(event, data = {}) {
   return result;
 }
 
-/** To, co powiadomienie na stronie pokazuje o nowym osiągnięciu. */
 const announce = (fresh) => (fresh || []).map((a) => ({ title: a.title, desc: a.desc }));
-
-/* ---------- Wiadomości z okienka ---------- */
 
 async function handleMessage(msg) {
   switch (msg && msg.type) {
@@ -556,7 +538,6 @@ async function handleMessage(msg) {
       await openList();
       return { ok: true };
     case 'track':
-      // Z okienka przychodzi tylko udostępnienie; resztę liczy tło.
       if (msg.event !== 'share') return { ok: false, reason: 'unknown' };
       await track('share');
       return { ok: true };

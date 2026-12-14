@@ -1,12 +1,20 @@
 'use strict';
-/* Timemark: okienko rozszerzenia oraz widok listy w karcie (popup.html?view=page). */
 
-const { api, formatTime, timeAgo, siteOf, parseVideoUrl, pickBest, runInTab, t } = TM;
+const { api, VERSION, IS_FIREFOX, formatTime, timeAgo, siteOf, parseVideoUrl, pickBest, runInTab, progressOf, t } = TM;
 const PARAMS = new URLSearchParams(location.search);
 const IS_PAGE = PARAMS.get('view') === 'page';
-const IS_FIREFOX = api.runtime.getURL('').startsWith('moz-extension:');
-const VERSION = api.runtime.getManifest().version;
 const POLL_MS = 1000;
+const LIST_REFRESH_MS = 60 * 1000;
+const SNACK_MS = 3500;
+const SNACK_UNDO_MS = 6000;
+const FLASH_MS = 1600;
+const SAVED_MS = 1800;
+const ERROR_MS = 5000;
+const POP_MS = 4200;
+const POP_GAP_MS = 250;
+const ARM_MS = 4000;
+const ICON_FX_MS = 800;
+const MAX_IMPORT_BYTES = 60 * 1024 * 1024;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -21,6 +29,7 @@ const state = {
   filter: 'watching',
   query: '',
   shortcut: '',
+  openShortcut: '',
   tab: null,
   now: { status: 'loading' },
   saving: false,
@@ -30,13 +39,10 @@ const state = {
   settings: {},
 };
 
-/* ---------- Drobne narzędzia DOM ---------- */
-
 const ICONS = {
   expand: ['M14 4h6v6M20 4l-8 8', 'M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4'],
   check: 'M5 12.5l4.5 4.5L19 7.5',
   undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
-  // Tablica: osobne części, które ruszają się po najechaniu (popup.css, sekcja Ikony).
   trash: ['M4 7h16M9 7V4h6v3', 'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M10 11v6M14 11v6'],
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   bookmark: 'M7 3.5h10v17l-5-4-5 4z',
@@ -66,7 +72,6 @@ const ICONS = {
   broadcast: 'M12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8',
   bolt: 'M13 3 5.5 13.5H12L11 21l7.5-10.5H12z',
   github: { fill: 'M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-1.9c-3.12.68-3.77-1.5-3.77-1.5-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.72 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.29-.5-1.43.1-2.97 0 0 .95-.3 3.09 1.15a10.7 10.7 0 0 1 5.62 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.97.72.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8z' },
-  // Zaokrąglone rogi; środek ciężkości trójkąta na środku ikony, więc nie trzeba go przesuwać.
   play: { fill: 'M10.09 6.03L18.11 10.87Q20 12 18.11 13.13L10.09 17.97Q8.2 19.1 8.2 16.9V7.1Q8.2 4.9 10.09 6.03z' },
   pause: {
     fill: 'M7 6.2A1.2 1.2 0 0 1 8.2 5h1.6A1.2 1.2 0 0 1 11 6.2v11.6a1.2 1.2 0 0 1-1.2 1.2H8.2A1.2 1.2 0 0 1 7 17.8zM13 6.2A1.2 1.2 0 0 1 14.2 5h1.6A1.2 1.2 0 0 1 17 6.2v11.6a1.2 1.2 0 0 1-1.2 1.2h-1.6a1.2 1.2 0 0 1-1.2-1.2z',
@@ -99,7 +104,6 @@ function icon(name) {
   return svg;
 }
 
-/** Tworzy element; tekst zawsze przez textContent (tytuły pochodzą z obcych stron). */
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -114,11 +118,10 @@ function h(tag, props, ...kids) {
   return el;
 }
 
-/** Teksty z _locales w statycznym HTML: data-i18n (treść), data-i18n-label (title i aria-label), data-i18n-aria, data-i18n-placeholder. */
 function localize() {
   document.documentElement.lang = TM.LANG;
   for (const el of document.querySelectorAll('[data-i18n]')) {
-    const lead = el.querySelector(':scope > svg'); // ikona przed napisem zostaje
+    const lead = el.querySelector(':scope > svg');
     el.textContent = t(el.dataset.i18n);
     if (lead) el.prepend(lead);
   }
@@ -159,7 +162,16 @@ function setFavicon(img, url) {
   img.src = url;
 }
 
-const progressOf = (e) => (e && e.duration && !e.live ? Math.max(0, Math.min(1, e.time / e.duration)) : 0);
+function placeIcons() {
+  for (const el of document.querySelectorAll('[data-icon]')) el.prepend(icon(el.dataset.icon));
+}
+
+function restartAnimation(el, className) {
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
+
 const byRecent = (a, b) => b.updatedAt - a.updatedAt;
 
 async function copyText(text) {
@@ -177,7 +189,6 @@ async function copyText(text) {
   }
 }
 
-/** Animacja zwijania wiersza, zanim zniknie z listy (przeniesienie albo usunięcie). */
 function collapse(row) {
   if (!row || REDUCED_MOTION.matches) return Promise.resolve();
   row.style.overflow = 'hidden';
@@ -192,24 +203,25 @@ function collapse(row) {
     .finished.catch(() => {});
 }
 
-/* ---------- Lista ---------- */
+async function readThumbs(entries) {
+  const keys = entries.map((e) => TM.thumbKey(e.id));
+  const stored = keys.length ? await api.storage.local.get(keys) : {};
+  return Object.entries(stored).map(([key, data]) => [TM.thumbIdOf(key), data]);
+}
 
 async function loadEntries() {
-  const { entries = {} } = await api.storage.local.get('entries');
-  state.entries = Object.values(entries);
+  state.entries = Object.values(await TM.getEntries());
   renderList();
   await loadThumbs();
 }
 
 async function loadThumbs() {
-  const missing = state.entries.filter((e) => e.hasThumb && !state.thumbs.has(e.id)).map((e) => 'thumb:' + e.id);
+  const missing = state.entries.filter((e) => e.hasThumb && !state.thumbs.has(e.id));
   if (!missing.length) return;
-  const got = await api.storage.local.get(missing);
-  for (const [k, v] of Object.entries(got)) state.thumbs.set(k.slice(6), v);
+  for (const [id, data] of await readThumbs(missing)) state.thumbs.set(id, data);
   renderList();
 }
 
-/** Obręcz wokół przycisku startu; rysuje się po najechaniu (popup.css, sekcja Lista). */
 function ring() {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('class', 'thumb-ring');
@@ -307,7 +319,6 @@ function renderList() {
   $('list').replaceChildren(...items.map(rowFor));
   renderEmpty(items.length, q);
 
-  // Po usunięciu z klawiatury fokus wraca na sąsiedni wiersz, a po odświeżeniu na ten sam.
   if (state.focusIndex == null && focusedId) {
     const same = document.querySelector(`.row[data-id="${CSS.escape(focusedId)}"] .row-open`);
     if (same) same.focus();
@@ -354,8 +365,6 @@ function renderEmpty(count, q) {
   );
 }
 
-/* ---------- Akcje na wpisach ---------- */
-
 async function openEntry(id) {
   await send({ type: 'open', id });
   if (!IS_PAGE) window.close();
@@ -393,14 +402,13 @@ function hideSnack() {
   $('snack').hidden = true;
 }
 
-/** Pasek na dole okna, z przyciskiem Cofnij, gdy podano undo. */
 function showSnack(text, undo) {
   const snack = $('snack');
   $('snackText').textContent = text;
   $('snackUndo').hidden = !undo;
   snack.hidden = false;
   snack.style.animation = 'none';
-  void snack.offsetWidth; // ponowne odtworzenie animacji wejścia
+  void snack.offsetWidth;
   snack.style.animation = '';
   $('snackUndo').onclick = undo
     ? async () => {
@@ -409,13 +417,37 @@ function showSnack(text, undo) {
       }
     : null;
   clearTimeout(snackTimer);
-  snackTimer = setTimeout(hideSnack, undo ? 6000 : 3500);
+  snackTimer = setTimeout(hideSnack, undo ? SNACK_UNDO_MS : SNACK_MS);
 }
 
-/* ---------- Udostępnianie ---------- */
+const SHEET_CLASSES = {
+  shareSheet: ['sheet-open'],
+  achSheet: ['sheet-open', 'ach-open'],
+  setSheet: ['sheet-open', 'set-open'],
+};
+
+function showSheet(id) {
+  hideSnack();
+  document.body.classList.add(...SHEET_CLASSES[id]);
+  $(id).showModal();
+}
+
+function bindSheet(id, closeId, onClose) {
+  const sheet = $(id);
+  $(closeId).addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (ev) => {
+    if (ev.target === sheet) sheet.close();
+  });
+  sheet.addEventListener('close', () => {
+    document.body.classList.remove(...SHEET_CLASSES[id]);
+    if (onClose) onClose();
+  });
+}
 
 const HEADINGS = { watching: 'headingWatching', done: 'headingDone', all: 'headingAll' };
 const heading = (scope) => t(HEADINGS[scope]);
+const FILE_NAMES = { watching: 'in-progress', done: 'watched', all: 'list' };
+const OPENS_IN_TAB = new Set(['html', 'import']);
 
 const share = { scope: 'watching' };
 
@@ -426,11 +458,9 @@ function scopeEntries(scope) {
 }
 
 function openShare(scope) {
-  share.scope = HEADINGS[scope] ? scope : state.filter === 'done' ? 'done' : 'watching';
-  hideSnack();
+  share.scope = HEADINGS[scope] ? scope : state.filter;
   renderShare();
-  document.body.classList.add('sheet-open');
-  $('shareSheet').showModal();
+  showSheet('shareSheet');
 }
 
 function renderShare() {
@@ -444,6 +474,8 @@ function renderShare() {
   }
 }
 
+const flashTimers = new WeakMap();
+
 function flashAction(btn, label) {
   const labelEl = btn.querySelector('.share-label');
   const ico = btn.querySelector('.share-ico');
@@ -451,20 +483,22 @@ function flashAction(btn, label) {
   labelEl.textContent = label;
   ico.replaceChildren(icon('check'));
   btn.classList.add('is-done');
-  clearTimeout(btn._t);
-  btn._t = setTimeout(() => {
+  clearTimeout(flashTimers.get(btn));
+  const timer = setTimeout(() => {
     labelEl.textContent = original;
-    ico.replaceChildren(icon(btn.dataset.icon));
+    ico.replaceChildren(icon(ico.dataset.icon));
     btn.classList.remove('is-done');
-  }, 1600);
+  }, FLASH_MS);
+  flashTimers.set(btn, timer);
 }
 
-/** W okienku pliki obsługuje widok w karcie: okienko zamyka się przy wyborze pliku i pobieraniu. */
-async function continueInPage(action) {
-  const q = new URLSearchParams({ view: 'page', share: '1', scope: share.scope, do: action });
-  await api.tabs.create({ url: api.runtime.getURL('popup/popup.html?' + q) });
+async function openPageView(params) {
+  const query = new URLSearchParams({ view: 'page', ...params });
+  await api.tabs.create({ url: api.runtime.getURL('popup/popup.html?' + query) });
   window.close();
 }
+
+const continueInPage = (action) => openPageView({ share: '1', scope: share.scope, do: action });
 
 function downloadFile(name, content, type) {
   const url = URL.createObjectURL(new Blob([content], { type }));
@@ -477,41 +511,34 @@ function downloadFile(name, content, type) {
 
 async function downloadHtml(scope) {
   const list = scopeEntries(scope);
-  if (!list.length) return;
-  const keys = list.filter((e) => e.hasThumb).map((e) => 'thumb:' + e.id);
-  const stored = keys.length ? await api.storage.local.get(keys) : {};
-  const thumbs = Object.fromEntries(Object.entries(stored).map(([k, v]) => [k.slice(6), v]));
+  if (!list.length) return 0;
+  const thumbs = Object.fromEntries(await readThumbs(list.filter((e) => e.hasThumb)));
   const html = TM_SHARE.toHtml(list, thumbs, heading(scope), VERSION);
   const day = new Date().toISOString().slice(0, 10);
-  downloadFile(`timemark-${scope === 'all' ? 'list' : scope === 'done' ? 'watched' : 'in-progress'}-${day}.html`, html, 'text/html;charset=utf-8');
+  downloadFile(`timemark-${FILE_NAMES[scope]}-${day}.html`, html, 'text/html;charset=utf-8');
   return list.length;
 }
 
-async function runShareAction(btn) {
-  const act = btn.dataset.act;
-  if (act === 'import') {
-    if (!IS_PAGE) return continueInPage('import');
-    return $('importFile').click();
-  }
-  if (act === 'html') {
-    if (!IS_PAGE) return continueInPage('html');
-    const n = await downloadHtml(share.scope);
-    if (n) {
-      flashAction(btn, t('downloaded'));
-      trackShare();
-    }
-    return;
-  }
-  const list = scopeEntries(share.scope);
-  const text = act === 'md' ? TM_SHARE.toMarkdown(list, heading(share.scope)) : TM_SHARE.toText(list, heading(share.scope));
-  if (await copyText(text)) {
-    flashAction(btn, t('copied'));
+const trackShare = () => send({ type: 'track', event: 'share' }).catch(() => {});
+
+async function shareHtml(btn) {
+  if (await downloadHtml(share.scope)) {
+    flashAction(btn, t('downloaded'));
     trackShare();
   }
 }
 
-/** Udostępnienie liczy się do osiągnięcia; brak odpowiedzi tła niczego nie psuje. */
-const trackShare = () => send({ type: 'track', event: 'share' }).catch(() => {});
+async function runShareAction(btn) {
+  const act = btn.dataset.act;
+  if (OPENS_IN_TAB.has(act) && !IS_PAGE) return continueInPage(act);
+  if (act === 'import') return $('importFile').click();
+  if (act === 'html') return shareHtml(btn);
+  const format = act === 'md' ? TM_SHARE.toMarkdown : TM_SHARE.toText;
+  if (await copyText(format(scopeEntries(share.scope), heading(share.scope)))) {
+    flashAction(btn, t('copied'));
+    trackShare();
+  }
+}
 
 function importSummary(res) {
   if (!res || !res.ok) return t('importFailed');
@@ -524,7 +551,7 @@ function importSummary(res) {
 
 async function importFromFile(file) {
   if (!file) return;
-  if (file.size > 60 * 1024 * 1024) return showSnack(t('fileTooBig'));
+  if (file.size > MAX_IMPORT_BYTES) return showSnack(t('fileTooBig'));
   let list;
   try {
     list = TM_SHARE.parseImport(await file.text());
@@ -534,24 +561,13 @@ async function importFromFile(file) {
   }
   const res = await send({ type: 'import', entries: list }).catch(() => null);
   $('shareSheet').close();
-  if (res && res.ok && res.added) {
-    state.filter = 'watching';
-    for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.filter === 'watching'));
-  }
+  if (res && res.ok && res.added) setFilter('watching');
   showSnack(importSummary(res));
 }
 
 function bindShare() {
-  const sheet = $('shareSheet');
-  $('shareBtn').prepend(icon('share'));
   $('shareBtn').addEventListener('click', () => openShare());
-  $('shareClose').append(icon('close'));
-  $('shareClose').addEventListener('click', () => sheet.close());
-  sheet.addEventListener('close', () => document.body.classList.remove('sheet-open'));
-  // Kliknięcie w przyciemnione tło zamyka arkusz.
-  sheet.addEventListener('click', (ev) => {
-    if (ev.target === sheet) sheet.close();
-  });
+  bindSheet('shareSheet', 'shareClose');
 
   for (const btn of document.querySelectorAll('.seg [data-scope]')) {
     btn.addEventListener('click', () => {
@@ -560,8 +576,7 @@ function bindShare() {
     });
   }
   for (const btn of document.querySelectorAll('.share-act')) {
-    btn.prepend(h('span', { class: 'share-ico' }, icon(btn.dataset.icon)));
-    if (!IS_PAGE && (btn.dataset.act === 'html' || btn.dataset.act === 'import')) {
+    if (!IS_PAGE && OPENS_IN_TAB.has(btn.dataset.act)) {
       btn.append(h('span', { class: 'share-trail', title: t('opensInTab') }, icon('expand')));
     }
     btn.addEventListener('click', () => runShareAction(btn));
@@ -573,25 +588,16 @@ function bindShare() {
   });
 }
 
-/** Widok w karcie otwarty z okienka: dokończ akcję na plikach. */
 async function resumeShareFromParams() {
   if (!IS_PAGE || !PARAMS.get('share')) return;
   history.replaceState(null, '', '?view=page');
   openShare(PARAMS.get('scope'));
   const act = PARAMS.get('do');
   const btn = document.querySelector(`.share-act[data-act="${act}"]`);
-  if (act === 'html' && btn) {
-    const n = await downloadHtml(share.scope);
-    if (n) {
-      flashAction(btn, t('downloaded'));
-      trackShare();
-    }
-  } else if (act === 'import' && btn) {
-    btn.focus();
-  }
+  if (!btn) return;
+  if (act === 'html') await shareHtml(btn);
+  else if (act === 'import') btn.focus();
 }
-
-/* ---------- Osiągnięcia ---------- */
 
 const ACH = TM.ACHIEVEMENTS;
 const ach = { unlocked: {}, stats: null, seen: 0, highlightSince: 0, queue: [], popTimer: 0 };
@@ -623,7 +629,7 @@ function renderAchBadge() {
 function achItem(a) {
   const at = ach.unlocked[a.id];
   const progress = TM.achProgress(a, ach.stats);
-  const state = at
+  const status = at
     ? h('span', { class: 'ach-state', text: dateShort(at), title: t('unlockedAt', new Date(at).toLocaleString(TM.LANG)) })
     : a.goal > 1
       ? h(
@@ -638,7 +644,7 @@ function achItem(a) {
     { class: 'ach ' + (at ? 'is-unlocked' : 'is-locked') + (at && at > ach.highlightSince ? ' is-new' : '') },
     h('span', { class: 'ach-ico' }, icon(a.icon)),
     h('span', { class: 'ach-text' }, h('span', { class: 'ach-title', text: a.title }), h('span', { class: 'ach-desc', text: a.desc })),
-    state
+    status
   );
 }
 
@@ -651,16 +657,13 @@ function renderAchSheet() {
 }
 
 function openAchievements() {
-  hideSnack();
   hideAchPop(true);
-  // Nowe zostają podświetlone, dopóki panel jest otwarty; kropka przy pucharze znika od razu.
   ach.highlightSince = ach.seen;
   ach.seen = Date.now();
   api.storage.local.set({ achSeen: ach.seen }).catch(() => {});
   renderAchSheet();
   renderAchBadge();
-  document.body.classList.add('sheet-open', 'ach-open');
-  $('achSheet').showModal();
+  showSheet('achSheet');
   $('achList').scrollTop = 0;
 }
 
@@ -678,7 +681,6 @@ function onAchievementsChanged(key, change) {
   renderAchBadge();
 }
 
-/** Karta z nowym osiągnięciem. Gdy otwarty jest arkusz (warstwa nad stroną), karta trafia do niego, żeby była widoczna. */
 function nextAchPop() {
   const pop = $('achPop');
   if (!pop.hidden || !ach.queue.length) return;
@@ -689,38 +691,25 @@ function nextAchPop() {
   $('achPopTitle').textContent = a.title;
   pop.title = a.desc;
   pop.hidden = false;
-  pop.classList.remove('is-in');
-  void pop.offsetWidth;
-  pop.classList.add('is-in');
+  restartAnimation(pop, 'is-in');
   clearTimeout(ach.popTimer);
-  ach.popTimer = setTimeout(() => hideAchPop(), 4200);
+  ach.popTimer = setTimeout(() => hideAchPop(), POP_MS);
 }
 
 function hideAchPop(clearQueue) {
   clearTimeout(ach.popTimer);
-  const pop = $('achPop');
-  pop.hidden = true;
+  $('achPop').hidden = true;
   if (clearQueue) ach.queue = [];
-  else setTimeout(nextAchPop, 250);
+  else setTimeout(nextAchPop, POP_GAP_MS);
 }
 
 function bindAchievements() {
-  const sheet = $('achSheet');
-  $('achBtn').prepend(icon('trophy'));
   $('achBtn').addEventListener('click', openAchievements);
-  $('achClose').append(icon('close'));
-  $('achClose').addEventListener('click', () => sheet.close());
-  sheet.addEventListener('close', () => {
-    document.body.classList.remove('sheet-open', 'ach-open');
+  bindSheet('achSheet', 'achClose', () => {
     ach.highlightSince = ach.seen;
-  });
-  sheet.addEventListener('click', (ev) => {
-    if (ev.target === sheet) sheet.close();
   });
   $('achPop').addEventListener('click', openAchievements);
 }
-
-/* ---------- Monitor: nagranie w bieżącej karcie ---------- */
 
 const ERRORS = { 'no-media': 'errNoMedia', ad: 'errAd', restricted: 'errRestricted' };
 
@@ -754,7 +743,13 @@ async function poll() {
   renderMonitor();
 }
 
-/** Zmienia zawartość tylko wtedy, gdy coś się zmieniło, bo monitor odświeża się co sekundę. */
+const PLAY_LABELS = { live: 'live', pause: 'paused', play: 'playing' };
+
+function playGlyph(playState) {
+  if (playState !== 'play') return icon(playState);
+  return h('span', { class: 'eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+}
+
 function patch(el, sig, build) {
   if (el.dataset.sig === sig) return;
   el.dataset.sig = sig;
@@ -788,16 +783,13 @@ function renderMonitor() {
   const track = $('monTrack');
   track.hidden = !m.duration || m.live;
   track.style.setProperty('--p', progressOf(m).toFixed(4));
-  // Pierwsze ustawienie bez animacji; potem głowica jedzie płynnie między odczytami.
   if (!mon.classList.contains('is-ticking')) {
     requestAnimationFrame(() => requestAnimationFrame(() => mon.classList.add('is-ticking')));
   }
 
   const playState = m.live ? 'live' : m.paused ? 'pause' : 'play';
   const playEl = $('monPlay');
-  // Gra: słupki korektora w ruchu; pauza i transmisja na żywo: ikona.
-  const glyph = playState === 'play' ? h('span', { class: 'eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : icon(playState);
-  patch(playEl, playState, () => playEl.replaceChildren(glyph, t({ live: 'live', pause: 'paused', play: 'playing' }[playState])));
+  patch(playEl, playState, () => playEl.replaceChildren(playGlyph(playState), t(PLAY_LABELS[playState])));
 
   const info = parseVideoUrl(url);
   const saved = info ? state.entries.find((e) => e.key === info.key) : null;
@@ -837,19 +829,16 @@ async function save() {
   state.saving = false;
 
   if (res && res.ok) {
-    state.savedUntil = Date.now() + 1800;
-    const mon = $('monitor');
-    mon.classList.remove('is-saved');
-    void mon.offsetWidth;
-    mon.classList.add('is-saved');
-    setTimeout(renderMonitor, 1850);
+    state.savedUntil = Date.now() + SAVED_MS;
+    restartAnimation($('monitor'), 'is-saved');
+    setTimeout(renderMonitor, SAVED_MS + 50);
   } else {
     state.error = t(ERRORS[res && res.reason] || 'saveFailed');
     clearTimeout(errorTimer);
     errorTimer = setTimeout(() => {
       state.error = '';
       renderMonitor();
-    }, 5000);
+    }, ERROR_MS);
   }
   renderMonitor();
 }
@@ -857,9 +846,7 @@ async function save() {
 async function grantAccess() {
   try {
     if (await api.permissions.request({ origins: ['<all_urls>'] })) await poll();
-  } catch {
-    /* okno zgody zamknięte */
-  }
+  } catch {}
 }
 
 async function initMonitor() {
@@ -870,8 +857,6 @@ async function initMonitor() {
   await poll();
   setInterval(poll, POLL_MS);
 }
-
-/* ---------- Ustawienia ---------- */
 
 function applySettings() {
   document.body.classList.toggle('no-ach', !state.settings.achievements);
@@ -899,7 +884,6 @@ async function saveSetting(key, value) {
   await api.storage.local.set({ settings: state.settings });
 }
 
-/** Nowy język bez przeładowania: statyczne teksty, a potem wszystko, co składa JavaScript. */
 async function switchLanguage(lang) {
   await TM.useLanguage(lang);
   localize();
@@ -913,7 +897,6 @@ async function switchLanguage(lang) {
   renderSettings();
 }
 
-/** Zmiana z innego okna (np. okienko i lista w karcie naraz). */
 async function onSettingsChanged(next) {
   const before = state.settings;
   state.settings = Object.assign({}, before, next);
@@ -924,13 +907,12 @@ async function onSettingsChanged(next) {
 
 let clearTimer = 0;
 
-/** Usunięcie wszystkiego wymaga drugiego kliknięcia w ciągu kilku sekund. */
 async function clearAll(btn) {
   if (!btn.classList.contains('is-armed')) {
     btn.classList.add('is-armed');
     btn.textContent = t('clearConfirm');
     clearTimeout(clearTimer);
-    clearTimer = setTimeout(() => disarm(btn), 4000);
+    clearTimer = setTimeout(() => disarm(btn), ARM_MS);
     return;
   }
   disarm(btn);
@@ -952,26 +934,14 @@ async function openShortcutSettings() {
 }
 
 function openSettings() {
-  hideSnack();
   renderSettings();
-  document.body.classList.add('sheet-open', 'set-open');
-  $('setSheet').showModal();
+  showSheet('setSheet');
   $('setSheet').querySelector('.set-body').scrollTop = 0;
 }
 
 function bindSettings() {
-  const sheet = $('setSheet');
-  $('setBtn').prepend(icon('gear'));
   $('setBtn').addEventListener('click', openSettings);
-  $('setClose').append(icon('close'));
-  $('setClose').addEventListener('click', () => sheet.close());
-  sheet.addEventListener('close', () => {
-    document.body.classList.remove('sheet-open', 'set-open');
-    disarm($('clearBtn'));
-  });
-  sheet.addEventListener('click', (ev) => {
-    if (ev.target === sheet) sheet.close();
-  });
+  bindSheet('setSheet', 'setClose', () => disarm($('clearBtn')));
 
   for (const btn of document.querySelectorAll('#setLang [data-lang]')) {
     btn.addEventListener('click', async () => {
@@ -990,15 +960,11 @@ function bindSettings() {
   $('clearBtn').addEventListener('click', (ev) => clearAll(ev.currentTarget));
 }
 
-/* ---------- Start ---------- */
-
 async function loadShortcut() {
   let commands = [];
   try {
     commands = await api.commands.getAll();
-  } catch {
-    /* brak API skrótów */
-  }
+  } catch {}
   const keys = (name) => (commands.find((c) => c.name === name) || {}).shortcut || '';
   state.shortcut = keys('save-timestamp');
   state.openShortcut = keys('_execute_action');
@@ -1022,7 +988,6 @@ function bindKeyboard() {
     }
   });
 
-  // Strzałki przechodzą między wierszami, Delete usuwa zaznaczony.
   $('list').addEventListener('keydown', (ev) => {
     const rows = [...document.querySelectorAll('.row-open')];
     const i = rows.indexOf(document.activeElement);
@@ -1050,10 +1015,8 @@ function bindKeyboard() {
   });
 }
 
-/** Elementy z efektem najechania (wygląd w popup.css, sekcja Najechanie). */
 const FX = '.btn-save, .btn-ghost, .snack-undo, .foot-link, .btn-sponsor, .seg button, .ach-pop, .page .pill, .row-open, .share-act, .set-row';
 
-/** Ustawia --gx/--gy (pozycja kursora w px) na elemencie z efektem, najwyżej raz na klatkę. */
 function bindHoverFx() {
   let el = null;
   let x = -1;
@@ -1072,7 +1035,6 @@ function bindHoverFx() {
       if (el && !raf) raf = requestAnimationFrame(place);
       return;
     }
-    // Nowy element: pozycja od razu, żeby koło nie rosło ze starego miejsca.
     el = next;
     cancelAnimationFrame(raf);
     place();
@@ -1086,11 +1048,9 @@ function bindHoverFx() {
     },
     { passive: true }
   );
-  // Przewijanie bez ruchu myszy zmienia element pod kursorem.
   document.addEventListener('scroll', () => x >= 0 && track(document.elementFromPoint(x, y)), { passive: true, capture: true });
 }
 
-/** Ikona rusza się raz po wejściu kursora; klasa schodzi po animacji, więc ruch zawsze dobiega końca. */
 function bindIconFx() {
   document.addEventListener('pointerover', (e) => {
     const btn = e.target instanceof Element ? e.target.closest('.icon-btn, .foot-link, .btn-sponsor') : null;
@@ -1098,24 +1058,45 @@ function bindIconFx() {
     const svg = btn.querySelector('svg');
     if (!svg || svg.classList.contains('ico-go')) return;
     svg.classList.add('ico-go');
-    setTimeout(() => svg.classList.remove('ico-go'), 800);
+    setTimeout(() => svg.classList.remove('ico-go'), ICON_FX_MS);
   });
 }
 
+function setFilter(filter) {
+  state.filter = filter;
+  for (const tab of document.querySelectorAll('.tab')) tab.setAttribute('aria-selected', String(tab.dataset.filter === filter));
+}
+
+function onStorageChanged(changes, area) {
+  if (area !== 'local') return;
+  let dirty = false;
+  for (const [key, change] of Object.entries(changes)) {
+    if (key === 'entries') {
+      state.entries = Object.values(change.newValue || {});
+      dirty = true;
+    } else if (key === 'achievements' || key === 'stats' || key === 'achSeen') {
+      onAchievementsChanged(key, change);
+    } else if (key === 'settings') {
+      void onSettingsChanged(change.newValue);
+    } else if (TM.isThumbKey(key)) {
+      const id = TM.thumbIdOf(key);
+      if (change.newValue) state.thumbs.set(id, change.newValue);
+      else state.thumbs.delete(id);
+      dirty = true;
+    }
+  }
+  if (dirty) {
+    renderList();
+    renderMonitor();
+  }
+}
+
 function bindControls() {
+  placeIcons();
   bindHoverFx();
   bindIconFx();
-  $('openPage').append(icon('expand'));
-  $('openPage').addEventListener('click', async () => {
-    await api.tabs.create({ url: api.runtime.getURL('popup/popup.html?view=page') });
-    window.close();
-  });
-  $('sponsorBtn').prepend(icon('heart'));
-  $('sponsorLink').prepend(icon('heartFill'));
-  $('ghLinkPop').prepend(icon('github'));
-  $('ghLink').prepend(icon('github'));
+  $('openPage').addEventListener('click', () => openPageView());
 
-  $('searchIcon').append(icon('search'));
   const search = $('search');
   search.addEventListener('input', () => {
     state.query = search.value;
@@ -1124,41 +1105,17 @@ function bindControls() {
 
   for (const tab of document.querySelectorAll('.tab')) {
     tab.addEventListener('click', () => {
-      state.filter = tab.dataset.filter;
-      for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t === tab));
+      setFilter(tab.dataset.filter);
       $('listWrap').scrollTop = 0;
       renderList();
     });
   }
 
-  api.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local') return;
-    let dirty = false;
-    for (const [key, change] of Object.entries(changes)) {
-      if (key === 'entries') {
-        state.entries = Object.values(change.newValue || {});
-        dirty = true;
-      } else if (key === 'achievements' || key === 'stats' || key === 'achSeen') {
-        onAchievementsChanged(key, change);
-      } else if (key === 'settings') {
-        void onSettingsChanged(change.newValue);
-      } else if (key.startsWith('thumb:')) {
-        const id = key.slice(6);
-        if (change.newValue) state.thumbs.set(id, change.newValue);
-        else state.thumbs.delete(id);
-        dirty = true;
-      }
-    }
-    if (dirty) {
-      renderList();
-      renderMonitor();
-    }
-  });
+  api.storage.onChanged.addListener(onStorageChanged);
 }
 
 async function init() {
-  await TM.ready;
-  state.settings = await TM.getSettings();
+  state.settings = await TM.currentSettings();
   localize();
   applySettings();
   if (IS_PAGE) document.title = t('pageTitle');
@@ -1171,7 +1128,7 @@ async function init() {
   await loadAchievements();
   await loadEntries();
   if (IS_PAGE) {
-    setInterval(renderList, 60000);
+    setInterval(renderList, LIST_REFRESH_MS);
     await resumeShareFromParams();
   } else {
     await initMonitor();
