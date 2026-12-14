@@ -66,8 +66,11 @@ const ICONS = {
   broadcast: 'M12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8',
   bolt: 'M13 3 5.5 13.5H12L11 21l7.5-10.5H12z',
   github: { fill: 'M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-1.9c-3.12.68-3.77-1.5-3.77-1.5-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.72 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.54 0-1.22.44-2.22 1.15-3-.12-.29-.5-1.43.1-2.97 0 0 .95-.3 3.09 1.15a10.7 10.7 0 0 1 5.62 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.97.72.78 1.15 1.78 1.15 3 0 4.3-2.62 5.25-5.12 5.53.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8z' },
-  play: { fill: 'M7 4.5v15l12.5-7.5z' },
-  pause: { fill: 'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z' },
+  // Zaokrąglone rogi; środek ciężkości trójkąta na środku ikony, więc nie trzeba go przesuwać.
+  play: { fill: 'M10.09 6.03L18.11 10.87Q20 12 18.11 13.13L10.09 17.97Q8.2 19.1 8.2 16.9V7.1Q8.2 4.9 10.09 6.03z' },
+  pause: {
+    fill: 'M7 6.2A1.2 1.2 0 0 1 8.2 5h1.6A1.2 1.2 0 0 1 11 6.2v11.6a1.2 1.2 0 0 1-1.2 1.2H8.2A1.2 1.2 0 0 1 7 17.8zM13 6.2A1.2 1.2 0 0 1 14.2 5h1.6A1.2 1.2 0 0 1 17 6.2v11.6a1.2 1.2 0 0 1-1.2 1.2h-1.6a1.2 1.2 0 0 1-1.2-1.2z',
+  },
   live: { fill: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z' },
   heartFill: { fill: 'M12 20s-7.2-4.4-8.9-8.8C1.9 8 4 4.8 7.3 4.8c1.9 0 3.3 1 4.7 2.8 1.4-1.8 2.8-2.8 4.7-2.8 3.3 0 5.4 3.2 4.2 6.4C19.2 15.6 12 20 12 20z' },
 };
@@ -792,9 +795,9 @@ function renderMonitor() {
 
   const playState = m.live ? 'live' : m.paused ? 'pause' : 'play';
   const playEl = $('monPlay');
-  patch(playEl, playState, () =>
-    playEl.replaceChildren(icon(playState), t({ live: 'live', pause: 'paused', play: 'playing' }[playState]))
-  );
+  // Gra: słupki korektora w ruchu; pauza i transmisja na żywo: ikona.
+  const glyph = playState === 'play' ? h('span', { class: 'eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')) : icon(playState);
+  patch(playEl, playState, () => playEl.replaceChildren(glyph, t({ live: 'live', pause: 'paused', play: 'playing' }[playState])));
 
   const info = parseVideoUrl(url);
   const saved = info ? state.entries.find((e) => e.key === info.key) : null;

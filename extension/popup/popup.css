@@ -282,9 +282,42 @@ body.page .ach-btn.has-new::after {
 }
 
 .mon-play svg {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   color: var(--amber);
+}
+
+/* Odtwarzanie: trzy słupki korektora, każdy w innym rytmie. */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.eq i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--amber);
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+
+.eq i:nth-child(2) {
+  animation-duration: 0.65s;
+  animation-delay: -0.3s;
+}
+
+.eq i:nth-child(3) {
+  animation-duration: 1.1s;
+  animation-delay: -0.55s;
+}
+
+@keyframes eq {
+  from {
+    transform: scaleY(0.25);
+  }
 }
 
 .mon-title {
@@ -728,63 +761,56 @@ body.page .ach-btn.has-new::after {
   object-fit: contain;
 }
 
-/* Wznowienie: kadr się przybliża i lekko ciemnieje od dołu, na środku pojawia się krążek
-   z przyciemnionego szkła. Wokół niego rysuje się bursztynowa obręcz jak licznik startu,
-   trójkąt wjeżdża na miejsce, a wciśnięcie wypełnia krążek bursztynem. */
+/* Wznowienie: kadr się przybliża pod lekkim przyciemnieniem, na środku wskakuje jasny krążek
+   z ciemnym trójkątem (czytelny na każdym kadrze), a wokół rysuje się bursztynowa obręcz.
+   Wciśnięcie wypełnia krążek bursztynem. */
 .thumb-play {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, rgba(4, 12, 14, 0.05), rgba(4, 12, 14, 0.5));
+  background: rgba(4, 12, 14, 0.3);
   opacity: 0;
   transition: opacity 0.25s var(--fx-ease);
 }
 
 .thumb-btn {
-  --size: 32px;
+  --size: 30px;
   position: relative;
   width: var(--size);
   height: var(--size);
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background-color: rgba(6, 17, 20, 0.6);
-  backdrop-filter: blur(6px);
-  color: var(--amber-hi);
+  background-color: var(--warm);
+  color: var(--amber-ink);
   opacity: 0;
-  transform: scale(0.7);
+  transform: scale(0.6);
   transition:
     transform 0.45s var(--spring),
     opacity 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease;
+    background-color 0.15s ease;
 }
 
 .thumb-btn > svg:not(.thumb-ring) {
-  width: 42%;
-  height: 42%;
-  margin-left: 8%;
-  opacity: 0;
-  transform: translateX(-5px);
-  transition:
-    transform 0.4s var(--spring) 0.1s,
-    opacity 0.2s ease 0.1s;
+  width: 54%;
+  height: 54%;
+  transform: translateX(-3px) scale(0.7);
+  transition: transform 0.45s var(--spring) 0.06s;
 }
 
 .thumb-ring {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
   transform: rotate(-90deg);
 }
 
 .thumb-ring circle {
   fill: none;
   stroke: var(--amber);
-  stroke-width: 1.6;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
@@ -805,7 +831,6 @@ body.page .ach-btn.has-new::after {
 }
 
 .row-open:is(:hover, :focus-visible) .thumb-btn > svg:not(.thumb-ring) {
-  opacity: 1;
   transform: none;
 }
 
@@ -816,7 +841,6 @@ body.page .ach-btn.has-new::after {
 
 .row-open:active .thumb-btn {
   background-color: var(--amber);
-  color: var(--amber-ink);
   transform: scale(0.9);
   transition-duration: 0.12s;
 }
@@ -1182,7 +1206,7 @@ body.page .thumb {
 }
 
 body.page .thumb-btn {
-  --size: 44px;
+  --size: 42px;
 }
 
 body.page .row-tc .tc {
@@ -2281,5 +2305,13 @@ body.page .pill {
 
   .btn-save::before {
     display: none;
+  }
+
+  .eq i:nth-child(1) {
+    transform: scaleY(0.6);
+  }
+
+  .eq i:nth-child(3) {
+    transform: scaleY(0.8);
   }
 }
