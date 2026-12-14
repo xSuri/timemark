@@ -7,12 +7,53 @@
 
   const api = g.browser || g.chrome;
 
-  // Język z _locales, który wybrała przeglądarka (pl, en albo de); od niego zależą też daty i liczebniki.
-  const LANG = api.i18n.getMessage('lang') || 'en';
-  const t = (key, ...subs) => api.i18n.getMessage(key, subs.map(String)) || key;
-  const pluralRules = new Intl.PluralRules(LANG);
+  /* ---------- Ustawienia ---------- */
+
+  // storage.local.settings; brakujące pola biorą wartości domyślne.
+  const DEFAULTS = { lang: 'auto', toasts: true, thumbs: true, achievements: true, autoDone: true };
+
+  async function getSettings() {
+    const { settings } = await api.storage.local.get('settings');
+    return Object.assign({}, DEFAULTS, settings);
+  }
+
+  /* ---------- Język ---------- */
+
+  // Język z _locales, który wybrała przeglądarka (pl, en albo de).
+  const BROWSER_LANG = api.i18n.getMessage('lang') || 'en';
+  const LANGS = ['pl', 'en', 'de'];
+  let LANG = BROWSER_LANG;
+  let dict = null; // teksty języka z ustawień; null oznacza teksty podawane przez przeglądarkę
+  let pluralRules = new Intl.PluralRules(LANG);
+  let rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
+  let pending = 0;
+
+  /** 'auto' to język przeglądarki. chrome.i18n nie zmienia języka w locie, więc inny wczytujemy z _locales. */
+  async function useLanguage(pref) {
+    const lang = LANGS.includes(pref) ? pref : BROWSER_LANG;
+    const call = ++pending;
+    const next = lang === BROWSER_LANG ? null : await (await fetch(api.runtime.getURL(`_locales/${lang}/messages.json`))).json();
+    if (call !== pending) return; // w międzyczasie wybrano inny język
+    LANG = lang;
+    dict = next;
+    pluralRules = new Intl.PluralRules(lang);
+    rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  }
+
+  function message(key, subs) {
+    if (!dict) return api.i18n.getMessage(key, subs);
+    const m = dict[key];
+    return m ? m.message.replace(/\$(\d)/g, (_, i) => subs[i - 1] ?? '') : '';
+  }
+
+  const t = (key, ...subs) => message(key, subs.map(String)) || key;
   /** Liczba z rzeczownikiem w dobrej formie, np. plural('recordings', 3) daje "3 nagrania". */
-  const plural = (key, n) => api.i18n.getMessage(`${key}_${pluralRules.select(n)}`, [String(n)]) || t(`${key}_other`, n);
+  const plural = (key, n) => message(`${key}_${pluralRules.select(n)}`, [String(n)]) || t(`${key}_other`, n);
+
+  // Spełnione, gdy język z ustawień jest wczytany; przy błędzie zostaje język przeglądarki.
+  const ready = getSettings()
+    .then((s) => useLanguage(s.lang))
+    .catch(() => {});
 
   // Parametry, które nie zmieniają tego, CO się ogląda (śledzenie, znaczniki czasu).
   const NOISE_PARAMS = /^(utm_.*|fbclid|gclid|dclid|msclkid|mc_.*|igsh|igshid|si|feature|ab_channel|pp|ref|ref_src|t|start|time_continue)$/i;
@@ -27,8 +68,6 @@
     const r = s % 60;
     return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
   }
-
-  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' });
 
   function timeAgo(ts, now = Date.now()) {
     const diff = Math.round((ts - now) / 1000);
@@ -163,7 +202,7 @@
     return { best, top };
   }
 
-  const PAGE_VERSION = 4; // musi się zgadzać z VERSION w inject/page.js
+  const PAGE_VERSION = 5; // musi się zgadzać z VERSION w inject/page.js
   const MISSING = '__timemark:missing';
 
   /**
@@ -216,7 +255,11 @@
     { id: 'share', icon: 'share', stat: 'shares', goal: 1 },
   ].map((a) => {
     const key = 'ach_' + a.id.replace(/-/g, '_');
-    return Object.assign(a, { title: t(key), desc: t(key + '_desc') });
+    // Odczyt przy każdym użyciu, bo język może się zmienić w trakcie.
+    return Object.defineProperties(a, {
+      title: { get: () => t(key), enumerable: true },
+      desc: { get: () => t(key + '_desc'), enumerable: true },
+    });
   });
 
   /** Postęp osiągnięcia: od 0 do goal. */
@@ -229,7 +272,13 @@
 
   g.TM = {
     api,
-    LANG,
+    get LANG() {
+      return LANG;
+    },
+    LANGS,
+    ready,
+    useLanguage,
+    getSettings,
     t,
     plural,
     formatTime,

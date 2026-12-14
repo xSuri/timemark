@@ -22,6 +22,9 @@
             <span class="only-page" data-i18n="share"></span>
           </button>
           <button class="icon-btn only-popup" id="openPage" type="button" data-i18n-label="openInTab"></button>
+          <button class="icon-btn pill" id="setBtn" type="button" data-i18n-label="settings">
+            <span class="only-page" data-i18n="settings"></span>
+          </button>
         </div>
       </header>
 
@@ -128,6 +131,54 @@
         <div class="track" id="achTrack"><span class="track-fill"></span><span class="track-head"></span></div>
       </div>
       <ul class="ach-list" id="achList"></ul>
+    </dialog>
+
+    <dialog class="sheet set-sheet" id="setSheet" aria-labelledby="setTitle">
+      <div class="sheet-head">
+        <h2 id="setTitle" data-i18n="settings"></h2>
+        <button class="icon-btn" id="setClose" type="button" data-i18n-label="close"></button>
+      </div>
+      <div class="set-body">
+        <section class="set-group">
+          <h3 class="set-head" id="setLangHead" data-i18n="setLanguage"></h3>
+          <div class="seg seg-lang" id="setLang" role="radiogroup" aria-labelledby="setLangHead">
+            <button type="button" role="radio" data-lang="auto" data-i18n="langAuto"></button>
+            <button type="button" role="radio" data-lang="pl" lang="pl">Polski</button>
+            <button type="button" role="radio" data-lang="en" lang="en">English</button>
+            <button type="button" role="radio" data-lang="de" lang="de">Deutsch</button>
+          </div>
+        </section>
+        <section class="set-group">
+          <h3 class="set-head" data-i18n="setGeneral"></h3>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n="setToasts"></span><span class="set-hint" data-i18n="setToastsHint"></span></span>
+            <input class="switch" type="checkbox" role="switch" data-set="toasts" />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n="setThumbs"></span><span class="set-hint" data-i18n="setThumbsHint"></span></span>
+            <input class="switch" type="checkbox" role="switch" data-set="thumbs" />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n="setAutoDone"></span><span class="set-hint" data-i18n="setAutoDoneHint"></span></span>
+            <input class="switch" type="checkbox" role="switch" data-set="autoDone" />
+          </label>
+          <label class="set-row">
+            <span class="set-text"><span class="set-label" data-i18n="achievements"></span><span class="set-hint" data-i18n="setAchievementsHint"></span></span>
+            <input class="switch" type="checkbox" role="switch" data-set="achievements" />
+          </label>
+        </section>
+        <section class="set-group">
+          <h3 class="set-head" data-i18n="setShortcuts"></h3>
+          <dl class="set-keys" id="setKeys"></dl>
+          <button class="btn-ghost set-btn" id="setShortcutsBtn" type="button" data-i18n="changeShortcuts"></button>
+        </section>
+        <section class="set-group">
+          <h3 class="set-head" data-i18n="setData"></h3>
+          <p class="set-hint" data-i18n="clearAllHint"></p>
+          <button class="btn-ghost set-btn is-danger" id="clearBtn" type="button" data-i18n="clearAll"></button>
+        </section>
+        <p class="set-version" id="setVersion"></p>
+      </div>
     </dialog>
 
     <button class="ach-pop" id="achPop" type="button" hidden>

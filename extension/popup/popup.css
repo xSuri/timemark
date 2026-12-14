@@ -119,8 +119,12 @@ body.sheet-open:not(.page) {
   min-height: 480px;
 }
 
-body.ach-open:not(.page) {
+body:is(.ach-open, .set-open):not(.page) {
   min-height: 600px;
+}
+
+body.no-ach .ach-btn {
+  display: none;
 }
 
 /* ---------- Nagłówek ---------- */
@@ -447,7 +451,8 @@ body.page .ach-btn.has-new::after {
 }
 
 .keys kbd,
-.empty kbd {
+.empty kbd,
+.set-keys kbd {
   padding: 4px 6px;
   border: 1px solid var(--line-2);
   border-radius: 6px;
@@ -723,49 +728,67 @@ body.page .ach-btn.has-new::after {
   object-fit: contain;
 }
 
-/* Wznowienie: kadr lekko się przybliża, krążek startu wskakuje ze sprężyną,
-   trójkąt wjeżdża na miejsce, a wokół krążka raz rozchodzi się pierścień. */
+/* Wznowienie: kadr się przybliża i lekko ciemnieje od dołu, na środku pojawia się krążek
+   z przyciemnionego szkła. Wokół niego rysuje się bursztynowa obręcz jak licznik startu,
+   trójkąt wjeżdża na miejsce, a wciśnięcie wypełnia krążek bursztynem. */
 .thumb-play {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(closest-side, rgba(4, 12, 14, 0.15), rgba(4, 12, 14, 0.55));
+  background: linear-gradient(180deg, rgba(4, 12, 14, 0.05), rgba(4, 12, 14, 0.5));
   opacity: 0;
   transition: opacity 0.25s var(--fx-ease);
 }
 
-.thumb-play > span {
+.thumb-btn {
+  --size: 32px;
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: var(--size);
+  height: var(--size);
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--amber-grad);
-  color: var(--amber-ink);
-  transform: scale(0.4);
-  transition: transform 0.45s var(--spring);
+  background-color: rgba(6, 17, 20, 0.6);
+  backdrop-filter: blur(6px);
+  color: var(--amber-hi);
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    transform 0.45s var(--spring),
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.thumb-play > span::after {
-  content: "";
+.thumb-btn > svg:not(.thumb-ring) {
+  width: 42%;
+  height: 42%;
+  margin-left: 8%;
+  opacity: 0;
+  transform: translateX(-5px);
+  transition:
+    transform 0.4s var(--spring) 0.1s,
+    opacity 0.2s ease 0.1s;
+}
+
+.thumb-ring {
   position: absolute;
   inset: 0;
-  border: 1.5px solid var(--amber-hi);
-  border-radius: 50%;
-  opacity: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
 }
 
-.thumb-play svg {
-  width: 13px;
-  height: 13px;
-  margin-left: 2px;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    transform 0.4s var(--fx-ease) 0.08s,
-    opacity 0.2s ease 0.08s;
+.thumb-ring circle {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.2s ease;
 }
 
 .row-open:hover .thumb > img {
@@ -776,32 +799,26 @@ body.page .ach-btn.has-new::after {
   opacity: 1;
 }
 
-.row-open:is(:hover, :focus-visible) .thumb-play > span {
-  transform: none;
-}
-
-.row-open:is(:hover, :focus-visible) .thumb-play svg {
+.row-open:is(:hover, :focus-visible) .thumb-btn {
   opacity: 1;
   transform: none;
 }
 
-.row-open:is(:hover, :focus-visible) .thumb-play > span::after {
-  animation: ring 0.9s var(--fx-ease) 0.15s;
+.row-open:is(:hover, :focus-visible) .thumb-btn > svg:not(.thumb-ring) {
+  opacity: 1;
+  transform: none;
 }
 
-.row-open:active .thumb-play > span {
-  transform: scale(0.88);
-  transition-duration: 0.14s;
+.row-open:is(:hover, :focus-visible) .thumb-ring circle {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.65s cubic-bezier(0.65, 0, 0.35, 1) 0.08s;
 }
 
-@keyframes ring {
-  from {
-    opacity: 0.9;
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.9);
-  }
+.row-open:active .thumb-btn {
+  background-color: var(--amber);
+  color: var(--amber-ink);
+  transform: scale(0.9);
+  transition-duration: 0.12s;
 }
 
 .thumb-track {
@@ -1164,14 +1181,8 @@ body.page .thumb {
   border-radius: 11px;
 }
 
-body.page .thumb-play > span {
-  width: 42px;
-  height: 42px;
-}
-
-body.page .thumb-play svg {
-  width: 16px;
-  height: 16px;
+body.page .thumb-btn {
+  --size: 44px;
 }
 
 body.page .row-tc .tc {
@@ -1402,6 +1413,189 @@ body.page .sheet[open] {
   height: 1px;
   margin: 6px 10px;
   background: var(--line);
+}
+
+/* ---------- Ustawienia ---------- */
+
+.set-body {
+  max-height: 540px;
+  overflow-y: auto;
+  padding: 2px 8px 16px;
+  scrollbar-width: thin;
+}
+
+body.page .set-body {
+  max-height: min(680px, calc(100vh - 140px));
+}
+
+.set-group + .set-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.set-head {
+  margin: 8px 10px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.set-group > .seg {
+  margin: 0 4px 4px;
+}
+
+.seg-lang {
+  grid-template-columns: 0.8fr repeat(3, 1fr);
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.set-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.set-label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.set-hint {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--mute);
+}
+
+.set-group > .set-hint {
+  margin: 0 10px 10px;
+}
+
+/* Przełącznik: włączony świeci bursztynem jak lampka w kabinie projekcyjnej.
+   Wciśnięty suwak rozciąga się w stronę, w którą zaraz pojedzie. */
+.switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 22px;
+  margin: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 11px;
+  background-color: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--fx-ease),
+    border-color 0.25s var(--fx-ease);
+}
+
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background-color: var(--mute);
+  transition:
+    transform 0.4s var(--spring),
+    width 0.18s var(--fx-ease),
+    background-color 0.25s var(--fx-ease);
+}
+
+.switch:checked {
+  border-color: transparent;
+  background-color: var(--amber);
+}
+
+.switch:checked::before {
+  transform: translateX(14px);
+  background-color: var(--amber-ink);
+}
+
+.set-row:active .switch::before {
+  width: 18px;
+}
+
+.set-row:active .switch:checked::before {
+  transform: translateX(10px);
+}
+
+.set-keys {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 8px;
+  margin: 0 10px 4px;
+}
+
+.set-keys dt {
+  font-size: 13px;
+}
+
+.set-keys dd {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+}
+
+.set-none {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.btn-ghost.set-btn {
+  margin: 10px 10px 4px;
+}
+
+.set-btn.is-danger {
+  --fx-c: rgba(255, 141, 114, 0.16);
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(255, 141, 114, 0.4);
+  background-color: rgba(255, 141, 114, 0.06);
+  color: var(--danger);
+}
+
+/* Uzbrojony: pasek u dołu odmierza czas na drugie kliknięcie. */
+.set-btn.is-armed {
+  border-color: var(--danger);
+  background-color: rgba(255, 141, 114, 0.14);
+}
+
+.set-btn.is-armed::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--danger);
+  transform-origin: left;
+  animation: arm-timer 4s linear forwards;
+}
+
+@keyframes arm-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.set-version {
+  margin: 14px 10px 0;
+  font-size: 11.5px;
+  color: var(--faint);
 }
 
 /* ---------- Stopka z wsparciem (widok w karcie) ---------- */
@@ -1814,7 +2008,8 @@ body.page .pill {
 }
 
 .row-open,
-.share-act {
+.share-act,
+.set-row {
   --glow-c: rgba(255, 190, 90, 0.09);
   background-image: radial-gradient(var(--fx-glow) circle at var(--gx, 50%) var(--gy, 50%), var(--glow-c), transparent);
   transition: background-color 0.3s var(--fx-ease), --fx-glow 0.52s var(--fx-ease);
@@ -1856,6 +2051,10 @@ body.page .pill {
     border-color: rgba(255, 182, 39, 0.75);
   }
 
+  .set-btn.is-danger:hover {
+    border-color: var(--danger);
+  }
+
   .btn-sponsor.is-heart:hover {
     border-color: rgba(255, 112, 150, 0.6);
   }
@@ -1870,7 +2069,8 @@ body.page .pill {
   }
 
   .row-open:hover,
-  .share-act:hover:not(:disabled) {
+  .share-act:hover:not(:disabled),
+  .set-row:hover {
     --fx-glow: 240px;
     background-color: var(--glass);
   }
@@ -2003,6 +2203,17 @@ body.page .pill {
 @keyframes quarter {
   from {
     transform: rotate(-90deg);
+  }
+}
+
+/* zębatka: obrót o jeden ząb ze sprężyną (po obrocie wygląda tak samo, więc nie skacze) */
+.ico-go[data-i="gear"] {
+  animation: cog 0.7s var(--spring);
+}
+
+@keyframes cog {
+  from {
+    transform: rotate(-45deg);
   }
 }
 

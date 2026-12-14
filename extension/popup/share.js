@@ -5,7 +5,7 @@
 (function (g) {
   'use strict';
 
-  const { formatTime, buildResumeUrl, t, plural, LANG } = g.TM;
+  const { formatTime, buildResumeUrl, t, plural } = g.TM;
 
   // Serwisy, które przyjmują czas w adresie (?t=), więc link sam otwiera właściwą chwilę.
   const URL_TIME = new Set(['youtube', 'vimeo', 'twitch', 'dailymotion', 'netflix']);
@@ -124,7 +124,7 @@ footer{margin-top:22px;color:var(--mute);font-size:13px;max-width:62ch}
 
   /** Samodzielna strona do wysłania: działa u każdego, a Timemark umie ją zaimportować. */
   function toHtml(entries, thumbs, heading, version) {
-    const date = new Date().toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' });
+    const date = new Date().toLocaleDateString(g.TM.LANG, { day: 'numeric', month: 'long', year: 'numeric' });
     const payload = {
       app: 'timemark',
       format: 1,
@@ -148,7 +148,7 @@ footer{margin-top:22px;color:var(--mute);font-size:13px;max-width:62ch}
     const data = JSON.stringify(payload).replace(/</g, '\\u003c');
 
     return `<!doctype html>
-<html lang="${esc(LANG)}">
+<html lang="${esc(g.TM.LANG)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

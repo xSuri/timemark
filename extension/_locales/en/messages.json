@@ -407,6 +407,72 @@
   "ach_share_desc": {
     "message": "Share your list as text, Markdown or a page."
   },
+  "settings": {
+    "message": "Settings"
+  },
+  "setLanguage": {
+    "message": "Language"
+  },
+  "langAuto": {
+    "message": "Auto"
+  },
+  "langAutoHint": {
+    "message": "Follows the browser language"
+  },
+  "setGeneral": {
+    "message": "Behavior"
+  },
+  "setToasts": {
+    "message": "Notification on the page"
+  },
+  "setToastsHint": {
+    "message": "After saving and resuming. Errors always show."
+  },
+  "setThumbs": {
+    "message": "Thumbnail from the video"
+  },
+  "setThumbsHint": {
+    "message": "A frame from where you stopped. Without it the list shows the page image."
+  },
+  "setAutoDone": {
+    "message": "Move finished recordings"
+  },
+  "setAutoDoneHint": {
+    "message": "A save in the last 5% of a recording moves it to Watched."
+  },
+  "setAchievementsHint": {
+    "message": "The trophy in the header and alerts for new ones. Progress is always counted."
+  },
+  "setShortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "shortcutOpen": {
+    "message": "Open the popup"
+  },
+  "shortcutNone": {
+    "message": "Not set"
+  },
+  "changeShortcuts": {
+    "message": "Change shortcuts"
+  },
+  "setData": {
+    "message": "Data"
+  },
+  "clearAll": {
+    "message": "Delete all moments"
+  },
+  "clearAllHint": {
+    "message": "Achievements stay. You can download a copy of the list from Share."
+  },
+  "clearConfirm": {
+    "message": "Click again to delete"
+  },
+  "cleared": {
+    "message": "All moments deleted"
+  },
+  "version": {
+    "message": "Version $1"
+  },
   "recordings_one": {
     "message": "$1 recording"
   },

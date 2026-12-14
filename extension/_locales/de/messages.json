@@ -407,6 +407,72 @@
   "ach_share_desc": {
     "message": "Teile deine Liste als Text, Markdown oder Seite."
   },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "setLanguage": {
+    "message": "Sprache"
+  },
+  "langAuto": {
+    "message": "Auto"
+  },
+  "langAutoHint": {
+    "message": "Wie die Browsersprache"
+  },
+  "setGeneral": {
+    "message": "Verhalten"
+  },
+  "setToasts": {
+    "message": "Hinweis auf der Seite"
+  },
+  "setToastsHint": {
+    "message": "Nach dem Speichern und Fortsetzen. Fehler erscheinen immer."
+  },
+  "setThumbs": {
+    "message": "Vorschaubild aus dem Video"
+  },
+  "setThumbsHint": {
+    "message": "Ein Bild von der Stelle, an der du aufgehört hast. Sonst zeigt die Liste das Seitenbild."
+  },
+  "setAutoDone": {
+    "message": "Fertiges verschieben"
+  },
+  "setAutoDoneHint": {
+    "message": "Speichern in den letzten 5 % verschiebt die Aufnahme nach Gesehen."
+  },
+  "setAchievementsHint": {
+    "message": "Der Pokal oben und Hinweise auf neue. Der Fortschritt zählt immer mit."
+  },
+  "setShortcuts": {
+    "message": "Tastenkürzel"
+  },
+  "shortcutOpen": {
+    "message": "Fenster öffnen"
+  },
+  "shortcutNone": {
+    "message": "Nicht festgelegt"
+  },
+  "changeShortcuts": {
+    "message": "Kürzel ändern"
+  },
+  "setData": {
+    "message": "Daten"
+  },
+  "clearAll": {
+    "message": "Alle Momente löschen"
+  },
+  "clearAllHint": {
+    "message": "Erfolge bleiben. Eine Kopie der Liste bekommst du unter Teilen."
+  },
+  "clearConfirm": {
+    "message": "Zum Löschen erneut klicken"
+  },
+  "cleared": {
+    "message": "Alle Momente gelöscht"
+  },
+  "version": {
+    "message": "Version $1"
+  },
   "recordings_one": {
     "message": "$1 Aufnahme"
   },

@@ -407,6 +407,72 @@
   "ach_share_desc": {
     "message": "Udostępnij listę jako tekst, Markdown albo stronę."
   },
+  "settings": {
+    "message": "Ustawienia"
+  },
+  "setLanguage": {
+    "message": "Język"
+  },
+  "langAuto": {
+    "message": "Auto"
+  },
+  "langAutoHint": {
+    "message": "Według języka przeglądarki"
+  },
+  "setGeneral": {
+    "message": "Działanie"
+  },
+  "setToasts": {
+    "message": "Powiadomienie na stronie"
+  },
+  "setToastsHint": {
+    "message": "Po zapisie i wznowieniu. Błędy pokazują się zawsze."
+  },
+  "setThumbs": {
+    "message": "Kadr z nagrania"
+  },
+  "setThumbsHint": {
+    "message": "Zrzut z miejsca zatrzymania. Bez niego lista pokaże obrazek strony."
+  },
+  "setAutoDone": {
+    "message": "Przenoś obejrzane"
+  },
+  "setAutoDoneHint": {
+    "message": "Zapis w ostatnich 5% nagrania przenosi je do obejrzanych."
+  },
+  "setAchievementsHint": {
+    "message": "Puchar w nagłówku i powiadomienia o nowych. Postęp liczy się zawsze."
+  },
+  "setShortcuts": {
+    "message": "Skróty klawiszowe"
+  },
+  "shortcutOpen": {
+    "message": "Otwórz okienko"
+  },
+  "shortcutNone": {
+    "message": "Brak"
+  },
+  "changeShortcuts": {
+    "message": "Zmień skróty"
+  },
+  "setData": {
+    "message": "Dane"
+  },
+  "clearAll": {
+    "message": "Usuń wszystkie momenty"
+  },
+  "clearAllHint": {
+    "message": "Osiągnięcia zostają. Kopię listy pobierzesz w Udostępnij."
+  },
+  "clearConfirm": {
+    "message": "Kliknij ponownie, aby usunąć"
+  },
+  "cleared": {
+    "message": "Usunięto wszystkie momenty"
+  },
+  "version": {
+    "message": "Wersja $1"
+  },
   "recordings_one": {
     "message": "$1 nagranie"
   },

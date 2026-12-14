@@ -4,7 +4,7 @@
  * Style ustawiane są przez CSSOM (element.style), więc CSP strony ich nie blokuje.
  */
 (() => {
-  const VERSION = 4; // podbij razem z PAGE_VERSION w lib/shared.js, gdy zmienia się ten plik
+  const VERSION = 5; // podbij razem z PAGE_VERSION w lib/shared.js, gdy zmienia się ten plik
   if (globalThis.__timemark && globalThis.__timemark.v === VERSION) return;
 
   const FONT_UI = '"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif';
@@ -21,7 +21,9 @@
   };
   const LIVE_DURATION = 1e7; // strumienie na żywo raportują ogromny czas trwania
   const i18n = (globalThis.browser || globalThis.chrome).i18n;
-  const t = (key) => i18n.getMessage(key) || key;
+  // Teksty w języku z ustawień przysyła tło (labels); bez nich zostaje język przeglądarki.
+  let labels = {};
+  const t = (key) => labels[key] || i18n.getMessage(key) || key;
 
   const isYouTube = () => /(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname);
   const adShowing = () => isYouTube() && !!document.querySelector('.html5-video-player.ad-showing');
@@ -159,6 +161,7 @@
   /** Przewija nagranie do podanej sekundy, czekając, aż odtwarzacz się załaduje (i skończy reklama). */
   function seek(target, opts = {}) {
     const maxWait = opts.maxWait || 45000;
+    if (opts.labels) labels = opts.labels;
     const started = Date.now();
     const achievements = Array.isArray(opts.achievements) && opts.achievements.length ? opts.achievements : null;
     const announce = () => achievements && toast({ tone: 'ok', achievements });
@@ -248,6 +251,7 @@
   }
 
   function toast(p) {
+    if (p.labels) labels = p.labels;
     try {
       if (current) {
         current.remove();

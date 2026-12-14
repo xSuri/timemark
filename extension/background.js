@@ -26,6 +26,7 @@ function createMenu(props) {
 }
 
 async function setupMenus() {
+  await TM.ready;
   try {
     await api.contextMenus.removeAll();
   } catch {
@@ -40,6 +41,7 @@ async function setupMenus() {
   if (IS_FIREFOX) createMenu({ id: MENU.saveTab, title: t('menuSave'), contexts: ['tab'] });
   createMenu({ id: MENU.saveAction, title: t('menuSaveAction'), contexts: ['action'] });
   createMenu({ id: MENU.openList, title: t('openInTab'), contexts: ['action'] });
+  api.action.setTitle({ title: t('actionTitle') }).catch(() => {});
 }
 
 api.runtime.onInstalled.addListener(() => {
@@ -48,6 +50,14 @@ api.runtime.onInstalled.addListener(() => {
   void track('init');
 });
 api.runtime.onStartup.addListener(setupMenus);
+
+// Zmiana języka w ustawieniach: menu dostaje nowe teksty od razu.
+api.storage.onChanged.addListener(async (changes, area) => {
+  const change = area === 'local' && changes.settings;
+  if (!change || (change.oldValue || {}).lang === (change.newValue || {}).lang) return;
+  await TM.useLanguage((change.newValue || {}).lang);
+  await setupMenus();
+});
 
 api.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU.openList) return void openList();
@@ -160,7 +170,10 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
   }
 
   const { best, top } = TM.pickBest(results);
-  const toast = (payload) => (silent ? null : TM.runInTab(tab.id, 'toast', [payload], [0]).catch(() => {}));
+  const settings = await TM.getSettings();
+  await TM.ready;
+  const toast = (payload) =>
+    silent ? null : TM.runInTab(tab.id, 'toast', [{ ...payload, labels: pageLabels() }], [0]).catch(() => {});
 
   if (!best) {
     toast({ tone: 'error', label: t('toastNoMedia'), detail: t('toastNoMediaDetail') });
@@ -180,7 +193,7 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
 
   // Kadr trzeba zrobić przed pokazaniem powiadomienia, żeby go nie złapać.
   let thumb = null;
-  if (media.kind === 'video' && tab.active) {
+  if (settings.thumbs && media.kind === 'video' && tab.active) {
     const rect = absoluteRect(best, top);
     if (rect) {
       await TM.runInTab(tab.id, 'hideToast', [], [0]).catch(() => {});
@@ -193,7 +206,7 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
     const previous = Object.values(entries).find((e) => e.key === info.key) || null;
     const id = previous ? previous.id : crypto.randomUUID();
     const now = Date.now();
-    const finished = !!media.duration && media.time / media.duration >= DONE_RATIO;
+    const finished = settings.autoDone && !!media.duration && media.time / media.duration >= DONE_RATIO;
     const favicon = tab.favIconUrl && tab.favIconUrl.length < 4096 ? tab.favIconUrl : meta.favicon || '';
 
     const entry = {
@@ -228,15 +241,18 @@ async function saveFromTab(tab, { silent = false, via = 'popup' } = {}) {
 
   const { entry, previous } = outcome;
   const fresh = await track('save', { entry, previous, via });
-  toast({
-    tone: 'ok',
-    label: t(entry.status === 'done' ? 'toastSavedDone' : previous ? 'toastUpdated' : 'toastSaved'),
-    time: entry.time,
-    duration: entry.duration,
-    live: entry.live,
-    title: entry.title,
-    achievements: announce(fresh),
-  });
+  // Wyłączone powiadomienia: zostaje znaczek na ikonie (błędy wyżej pokazują się zawsze).
+  if (settings.toasts) {
+    toast({
+      tone: 'ok',
+      label: t(entry.status === 'done' ? 'toastSavedDone' : previous ? 'toastUpdated' : 'toastSaved'),
+      time: entry.time,
+      duration: entry.duration,
+      live: entry.live,
+      title: entry.title,
+      achievements: settings.achievements ? announce(fresh) : [],
+    });
+  }
   await flashBadge(tab.id, '✓');
   return { ok: true, entry, previous: previous ? { time: previous.time, updatedAt: previous.updatedAt } : null };
 }
@@ -250,7 +266,10 @@ async function openEntry(id) {
 
   const resumeUrl = TM.buildResumeUrl(entry.url, entry.time);
   const scriptSeek = TM.needsScriptSeek(entry.platform);
-  const achievements = announce(await track('resume'));
+  const fresh = await track('resume');
+  const settings = await TM.getSettings();
+  await TM.ready;
+  const achievements = settings.toasts && settings.achievements ? announce(fresh) : [];
 
   // Jeśli to nagranie jest już otwarte, przełącz się na nie zamiast otwierać duplikat.
   const tabs = await api.tabs.query({});
@@ -259,7 +278,7 @@ async function openEntry(id) {
     await api.tabs.update(open.id, { active: true });
     await api.windows.update(open.windowId, { focused: true });
     if (scriptSeek) {
-      TM.runInTab(open.id, 'seek', [entry.time, { achievements }]).catch(() => {});
+      TM.runInTab(open.id, 'seek', [entry.time, await seekOptions(achievements)]).catch(() => {});
     } else {
       if (achievements.length) await setPending(open.id, null, achievements);
       await api.tabs.update(open.id, { url: resumeUrl });
@@ -294,8 +313,17 @@ async function consumePendingSeek(tabId) {
   if (Date.now() - pending.at > 120000) return;
   const achievements = Array.isArray(pending.achievements) ? pending.achievements : [];
   // Skrypt na stronie sam czeka na odtwarzacz i sam pokazuje powiadomienie.
-  if (pending.time != null) TM.runInTab(tabId, 'seek', [pending.time, { achievements }]).catch(() => {});
-  else if (achievements.length) TM.runInTab(tabId, 'toast', [{ tone: 'ok', achievements }], [0]).catch(() => {});
+  if (pending.time != null) TM.runInTab(tabId, 'seek', [pending.time, await seekOptions(achievements)]).catch(() => {});
+  else if (achievements.length) TM.runInTab(tabId, 'toast', [{ tone: 'ok', achievements, labels: pageLabels() }], [0]).catch(() => {});
+}
+
+/** Teksty powiadomienia na stronie w języku z ustawień (skrypt strony zna tylko język przeglądarki). */
+const pageLabels = () => Object.fromEntries(['toastResumed', 'newAchievement', 'newAchievements', 'live'].map((k) => [k, t(k)]));
+
+async function seekOptions(achievements) {
+  const settings = await TM.getSettings();
+  await TM.ready;
+  return { achievements, toast: settings.toasts, labels: pageLabels() };
 }
 
 async function openList() {
@@ -329,6 +357,15 @@ async function deleteEntry(id) {
     await api.storage.local.set({ entries });
     await api.storage.local.remove(thumbKey);
     return { ok: true, entry, thumb };
+  });
+}
+
+/** Usuwa wszystkie nagrania i kadry; osiągnięcia i ustawienia zostają. */
+async function clearEntries() {
+  return serial(async () => {
+    const all = await api.storage.local.get(null);
+    await api.storage.local.remove(['entries', ...Object.keys(all).filter((k) => k.startsWith('thumb:'))]);
+    return { ok: true };
   });
 }
 
@@ -513,6 +550,8 @@ async function handleMessage(msg) {
       return restoreEntry(msg.entry, msg.thumb);
     case 'import':
       return importEntries(msg.entries);
+    case 'clear':
+      return clearEntries();
     case 'openList':
       await openList();
       return { ok: true };
