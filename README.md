@@ -60,15 +60,13 @@ Ready-made packages are on the [Releases](https://github.com/xSuri/timemark/rele
 3. Click **Load unpacked** and select the unzipped folder.
 
 ### Firefox
-Firefox needs a different manifest than Chrome (the background runs as `background.scripts`, because Firefox does not support service workers in extensions), so it has its own package, `timemark-firefox-<version>.zip`. To build it from source, run `python scripts/pack.py`.
+Install Timemark from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/timemark-moments/). Firefox asks for access to websites during installation. Timemark needs it to read the playback time (also inside embedded frames) and to take the thumbnail.
 
-To try it until the browser restarts:
+To run it from source, build the Firefox package with `python scripts/pack.py`. Firefox needs a different manifest than Chrome (the background runs as `background.scripts`, because Firefox does not support service workers in extensions), so the build creates `dist/firefox/` and `timemark-firefox-<version>.zip`. Regular Firefox keeps only signed add-ons installed, so load it until the browser restarts:
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and select the downloaded zip (or `dist/firefox/manifest.json` after a build).
+2. Click **Load Temporary Add-on** and select the zip or `dist/firefox/manifest.json`.
 
-Permanently: regular Firefox installs only signed add-ons. Upload the Firefox package to [addons.mozilla.org](https://addons.mozilla.org/developers/) as an **On your own (unlisted)** add-on. Signing is automatic and you get an `.xpi` file to install. Firefox Developer Edition can also turn off the signing requirement (`xpinstall.signatures.required = false` in `about:config`).
-
-Firefox asks for access to websites during installation. Timemark needs it to read the playback time (also inside embedded frames) and to take the thumbnail.
+Firefox Developer Edition can also turn off the signing requirement (`xpinstall.signatures.required = false` in `about:config`).
 
 ## Structure
 

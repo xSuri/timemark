@@ -60,15 +60,13 @@ Gotowe paczki są w [Releases](https://github.com/xSuri/timemark/releases).
 3. **Załaduj rozpakowane** i wskaż rozpakowany folder.
 
 ### Firefox
-Firefox potrzebuje innego manifestu niż Chrome (tło jako `background.scripts`, bo nie obsługuje service workerów w rozszerzeniach), dlatego ma osobną paczkę `timemark-firefox-<wersja>.zip`. Z kodu zbudujesz ją poleceniem `python scripts/pack.py`.
+Zainstaluj Timemark z [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/timemark-moments/). Przy instalacji Firefox pyta o dostęp do stron. Jest potrzebny, żeby odczytać czas nagrania (także w osadzonych ramkach) i zrobić kadr.
 
-Na próbę (do restartu przeglądarki):
+Wersję z kodu zbudujesz poleceniem `python scripts/pack.py`. Firefox potrzebuje innego manifestu niż Chrome (tło jako `background.scripts`, bo nie obsługuje service workerów w rozszerzeniach), dlatego powstaje osobny folder `dist/firefox/` i plik `timemark-firefox-<wersja>.zip`. Zwykły Firefox na stałe trzyma tylko podpisane dodatki, więc taką wersję załaduj do restartu przeglądarki:
 1. Otwórz `about:debugging#/runtime/this-firefox`.
-2. **Załaduj tymczasowy dodatek** i wskaż pobrany plik zip (albo `dist/firefox/manifest.json` po zbudowaniu).
+2. **Załaduj tymczasowy dodatek** i wskaż plik zip albo `dist/firefox/manifest.json`.
 
-Na stałe: zwykły Firefox instaluje tylko podpisane dodatki. Wgraj paczkę dla Firefoksa na [addons.mozilla.org](https://addons.mozilla.org/developers/) jako dodatek **Na własnej stronie (unlisted)**. Podpis jest automatyczny i dostajesz plik `.xpi` do zainstalowania. W Firefox Developer Edition można też wyłączyć wymóg podpisu (`xpinstall.signatures.required = false` w `about:config`).
-
-Przy instalacji Firefox pyta o dostęp do stron. Jest potrzebny, żeby odczytać czas nagrania (także w osadzonych ramkach) i zrobić kadr.
+W Firefox Developer Edition można też wyłączyć wymóg podpisu (`xpinstall.signatures.required = false` w `about:config`).
 
 ## Struktura
 
