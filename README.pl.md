@@ -1,5 +1,7 @@
 # Timemark
 
+[English](README.md) | **Polski**
+
 Rozszerzenie do Chrome i Firefoksa, które zapisuje moment oglądania nagrania: adres strony, minutę, na której jesteś, kadr z tego miejsca i tytuł. Działa na każdej stronie z elementem `<video>` lub `<audio>` (YouTube, Vimeo, Twitch, CDA, serwisy VOD, podcasty, osadzone odtwarzacze).
 
 ## Jak zapisać moment
@@ -32,6 +34,10 @@ Pojedynczy wpis udostępnisz ikoną łańcucha (**Kopiuj link z czasem**). Linki
 
 Puchar w okienku (i przycisk **Osiągnięcia** w widoku listy) pokazuje 12 osiągnięć z postępem, np. **Pierwszy kadr**, **Kolekcjoner kadrów** (10 zapisów), **Obieżyświat** (5 różnych stron), **Nocny seans** (zapis między północą a czwartą), **Wersja reżyserska** (moment po ponad 2 godzinach nagrania) czy **Szybka ręka** (zapis skrótem). Nowe osiągnięcie pojawia się w powiadomieniu na stronie albo w okienku, a kropka przy pucharze znika po obejrzeniu panelu. Po aktualizacji wtyczki osiągnięcia uzupełniają się z tego, co już jest na liście. Liczniki zostają lokalnie, jak reszta danych.
 
+## Języki
+
+Interfejs jest po polsku, angielsku i niemiecku. Rozszerzenie bierze język przeglądarki, a w innych językach pokazuje angielski. Teksty są w `extension/_locales/<język>/messages.json`.
+
 ## Instalacja
 
 Gotowe paczki są w [Releases](https://github.com/xSuri/timemark/releases).
@@ -62,6 +68,7 @@ extension/
   inject/page.js     wstrzykiwany na żądanie: znajduje odtwarzacz, przewija, pokazuje powiadomienie
   popup/             okienko i pełna lista (popup.html?view=page)
   popup/share.js     tekst, Markdown, strona HTML do wysłania i odczyt pliku przy imporcie
+  _locales/          teksty interfejsu: en (domyślny), pl, de
   icons/             ikona 48/128 z grafiki, 16/32 rysowane ręcznie (icon.svg) dla czytelności na pasku
   assets/            tło ze światłem projektora i ilustracja pustej listy (WebP)
 scripts/pack.py      buduje dist/timemark-chrome-<wersja>.zip, dist/firefox/ i dist/timemark-firefox-<wersja>.zip

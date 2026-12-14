@@ -1,0 +1,97 @@
+# Timemark
+
+**English** | [Polski](README.pl.md)
+
+A Chrome and Firefox extension that saves the moment you stopped watching: the page address, the minute you are at, a thumbnail from that spot and the title. It works on any page with a `<video>` or `<audio>` element (YouTube, Vimeo, Twitch, CDA, streaming services, podcasts, embedded players).
+
+## Saving a moment
+
+- **Toolbar icon:** the **Save moment** button (the popup shows the live playback time of the current tab).
+- **Right-click on the page:** **Save this moment**.
+- **Right-click on a tab:** **Save this moment** (Firefox only, Chrome has no tab menu for extensions).
+- **Right-click on the extension icon:** **Save the moment from this tab**.
+- **Shortcut `Alt+Shift+S`** (list: `Alt+Shift+L`). Change shortcuts at `chrome://extensions/shortcuts`, or in Firefox: `about:addons`, gear icon, **Manage Extension Shortcuts**.
+
+One recording is one entry. Saving the same video again updates the moment instead of adding a duplicate. A save in the last 5% of a recording moves it to Watched.
+
+Clicking an entry opens the recording at the saved moment. If it is already open in a tab, Timemark switches to that tab and seeks there.
+YouTube, Vimeo, Twitch, Dailymotion and Netflix get the time in the address (`?t=`). Other sites are seeked by a script once the player has loaded.
+
+In the list, arrow keys move between entries, `Delete` removes one (with undo) and `/` jumps to search.
+
+## Sharing
+
+The **Share** button (in the popup and in the list view) lets you pick recordings in progress, watched or all of them, and then:
+
+- **Copy as text:** a ready message with titles, times and links.
+- **Copy as Markdown:** for notes, Discord or GitHub.
+- **Download the list as a page:** a single HTML file with thumbnails. Anyone can open it in a browser, even without the extension.
+- **Import a list from a file:** loads such a page into Timemark (from a friend or another computer). Recordings you already have stay as they are.
+
+The chain icon on an entry (**Copy link with time**) shares a single recording. Links to YouTube, Vimeo, Twitch, Dailymotion and Netflix open at the saved moment. For other sites the link gets the time added as a note, e.g. (from 12:34).
+
+## Achievements
+
+The trophy in the popup (and the **Achievements** button in the list view) shows 12 achievements with progress, such as **First frame**, **Frame collector** (10 saves), **Globetrotter** (5 different sites), **Midnight screening** (a save between midnight and 4 a.m.), **Director's cut** (a moment more than two hours in) and **Quick draw** (a save with the shortcut). A new achievement shows up in a notification on the page or in the popup, and the dot on the trophy disappears once you open the panel. After an update, achievements are filled in from what is already on the list. Counters stay local, like the rest of the data.
+
+## Languages
+
+The interface is available in English, Polish and German. Timemark follows the browser language and falls back to English. Texts live in `extension/_locales/<language>/messages.json`.
+
+## Installation
+
+Ready-made packages are on the [Releases](https://github.com/xSuri/timemark/releases) page.
+
+### Chrome / Edge / Brave / Opera
+1. Download `timemark-chrome-<version>.zip` and unzip it (or clone the repository and use the `extension` folder).
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the unzipped folder.
+
+### Firefox
+Firefox needs a different manifest than Chrome (the background runs as `background.scripts`, because Firefox does not support service workers in extensions), so it has its own package, `timemark-firefox-<version>.zip`. To build it from source, run `python scripts/pack.py`.
+
+To try it until the browser restarts:
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on** and select the downloaded zip (or `dist/firefox/manifest.json` after a build).
+
+Permanently: regular Firefox installs only signed add-ons. Upload the Firefox package to [addons.mozilla.org](https://addons.mozilla.org/developers/) as an **On your own (unlisted)** add-on. Signing is automatic and you get an `.xpi` file to install. Firefox Developer Edition can also turn off the signing requirement (`xpinstall.signatures.required = false` in `about:config`).
+
+Firefox asks for access to websites during installation. Timemark needs it to read the playback time (also inside embedded frames) and to take the thumbnail.
+
+## Structure
+
+```
+extension/
+  manifest.json      Manifest V3 for Chrome (scripts/pack.py creates the Firefox version)
+  background.js      context menus, shortcut, saving, resuming
+  lib/shared.js      recognising recordings by address, links with time, formatting, translations
+  inject/page.js     injected on demand: finds the player, seeks, shows the notification
+  popup/             popup and full list (popup.html?view=page)
+  popup/share.js     text, Markdown, the shareable HTML page and reading files on import
+  _locales/          interface texts: en (default), pl, de
+  icons/             48/128 icon from artwork, 16/32 drawn by hand (icon.svg) to stay sharp in the toolbar
+  assets/            projector light background and the empty list illustration (WebP)
+scripts/pack.py      builds dist/timemark-chrome-<version>.zip, dist/firefox/ and dist/timemark-firefox-<version>.zip
+design/              16 px icon SVG (source of icon-16/32.png); not part of the package
+```
+
+## Privacy
+
+Everything stays in your browser (`storage.local`). Timemark has no server, sends no data and does not run in the background on pages: its script is injected only after a click, the shortcut or when resuming.
+
+## Limitations
+
+- Browser pages (`chrome://`, extension stores, `about:`) are off limits to extensions.
+- DRM services (Netflix, Disney+, Max) produce a black screenshot, so the page image or icon is used instead of a thumbnail.
+- Saving is paused during YouTube ads, since the time would belong to the ad rather than the video.
+- For live streams only the link is saved.
+
+## Support
+
+Author: [xSuri on GitHub](https://github.com/xSuri)
+
+Timemark is free. If it helps you, you can support its development: [github.com/sponsors/xSuri](https://github.com/sponsors/xSuri)
+
+## License
+
+MIT, see [LICENSE](LICENSE).
