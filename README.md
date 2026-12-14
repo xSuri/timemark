@@ -1,0 +1,86 @@
+# Timemark
+
+Rozszerzenie do Chrome i Firefoksa, które zapisuje moment oglądania nagrania: adres strony, minutę, na której jesteś, kadr z tego miejsca i tytuł. Działa na każdej stronie z elementem `<video>` lub `<audio>` (YouTube, Vimeo, Twitch, CDA, serwisy VOD, podcasty, osadzone odtwarzacze).
+
+## Jak zapisać moment
+
+- **Ikona na pasku:** przycisk **Zapisz moment** (okienko pokazuje na żywo czas nagrania z bieżącej karty).
+- **Prawy przycisk myszy na stronie:** **Zapisz moment oglądania**.
+- **Prawy przycisk na karcie:** **Zapisz moment oglądania** (tylko Firefox, Chrome nie daje rozszerzeniom menu kart).
+- **Prawy przycisk na ikonie rozszerzenia:** **Zapisz moment z tej karty**.
+- **Skrót `Alt+Shift+S`** (lista: `Alt+Shift+L`). Skróty zmienisz w `chrome://extensions/shortcuts` lub w Firefoksie: `about:addons`, koło zębate, **Zarządzaj skrótami**.
+
+Jedno nagranie = jeden wpis. Kolejny zapis tego samego wideo aktualizuje moment zamiast tworzyć duplikat. Zapis w ostatnich 5% nagrania przenosi je do obejrzanych.
+
+Kliknięcie wpisu otwiera nagranie od zapisanej chwili. Jeśli jest już otwarte w jakiejś karcie, rozszerzenie przełącza się na nią i przewija.
+YouTube, Vimeo, Twitch, Dailymotion i Netflix dostają czas w adresie (`?t=`), a pozostałe strony są przewijane skryptem po załadowaniu odtwarzacza.
+
+Na liście działają strzałki (przejście między wpisami), `Delete` (usunięcie, z możliwością cofnięcia) i `/` (wyszukiwanie).
+
+## Udostępnianie
+
+Przycisk **Udostępnij** (w okienku i w widoku listy) pozwala wybrać nagrania w trakcie, obejrzane albo wszystkie, a potem:
+
+- **Kopiuj jako tekst:** gotowa wiadomość z tytułami, minutami i linkami.
+- **Kopiuj jako Markdown:** do notatek, Discorda czy GitHuba.
+- **Pobierz stronę z listą:** jeden plik HTML z kadrami. Otworzy go każdy w przeglądarce, także bez rozszerzenia.
+- **Importuj listę z pliku:** wczytuje taką stronę w Timemark (np. od znajomego albo z drugiego komputera). Nagrania, które już masz, zostają bez zmian.
+
+Pojedynczy wpis udostępnisz ikoną łańcucha (**Kopiuj link z czasem**). Linki do YouTube, Vimeo, Twitcha, Dailymotion i Netfliksa otwierają nagranie od zapisanej chwili, a przy innych stronach link dostaje dopisek z czasem, np. (od 12:34).
+
+## Osiągnięcia
+
+Puchar w okienku (i przycisk **Osiągnięcia** w widoku listy) pokazuje 12 osiągnięć z postępem, np. **Pierwszy kadr**, **Kolekcjoner kadrów** (10 zapisów), **Obieżyświat** (5 różnych stron), **Nocny seans** (zapis między północą a czwartą), **Wersja reżyserska** (moment po ponad 2 godzinach nagrania) czy **Szybka ręka** (zapis skrótem). Nowe osiągnięcie pojawia się w powiadomieniu na stronie albo w okienku, a kropka przy pucharze znika po obejrzeniu panelu. Po aktualizacji wtyczki osiągnięcia uzupełniają się z tego, co już jest na liście. Liczniki zostają lokalnie, jak reszta danych.
+
+## Instalacja
+
+Gotowe paczki są w [Releases](https://github.com/xSuri/timemark/releases).
+
+### Chrome / Edge / Brave / Opera
+1. Pobierz `timemark-chrome-<wersja>.zip` i rozpakuj go (albo sklonuj repozytorium i użyj folderu `extension`).
+2. Otwórz `chrome://extensions` i włącz **Tryb dewelopera** (prawy górny róg).
+3. **Załaduj rozpakowane** i wskaż rozpakowany folder.
+
+### Firefox
+Firefox potrzebuje innego manifestu niż Chrome (tło jako `background.scripts`, bo nie obsługuje service workerów w rozszerzeniach), dlatego ma osobną paczkę `timemark-firefox-<wersja>.zip`. Z kodu zbudujesz ją poleceniem `python scripts/pack.py`.
+
+Na próbę (do restartu przeglądarki):
+1. Otwórz `about:debugging#/runtime/this-firefox`.
+2. **Załaduj tymczasowy dodatek** i wskaż pobrany plik zip (albo `dist/firefox/manifest.json` po zbudowaniu).
+
+Na stałe: zwykły Firefox instaluje tylko podpisane dodatki. Wgraj paczkę dla Firefoksa na [addons.mozilla.org](https://addons.mozilla.org/developers/) jako dodatek **Na własnej stronie (unlisted)**. Podpis jest automatyczny i dostajesz plik `.xpi` do zainstalowania. W Firefox Developer Edition można też wyłączyć wymóg podpisu (`xpinstall.signatures.required = false` w `about:config`).
+
+Przy instalacji Firefox pyta o dostęp do stron. Jest potrzebny, żeby odczytać czas nagrania (także w osadzonych ramkach) i zrobić kadr.
+
+## Struktura
+
+```
+extension/
+  manifest.json      Manifest V3 dla Chrome (wersję dla Firefoksa tworzy scripts/pack.py)
+  background.js      menu kontekstowe, skrót, zapis, wznawianie
+  lib/shared.js      rozpoznawanie nagrań po adresie, adresy z czasem, formatowanie
+  inject/page.js     wstrzykiwany na żądanie: znajduje odtwarzacz, przewija, pokazuje powiadomienie
+  popup/             okienko i pełna lista (popup.html?view=page)
+  popup/share.js     tekst, Markdown, strona HTML do wysłania i odczyt pliku przy imporcie
+  icons/             ikona 48/128 z grafiki, 16/32 rysowane ręcznie (icon.svg) dla czytelności na pasku
+  assets/            tło ze światłem projektora i ilustracja pustej listy (WebP)
+scripts/pack.py      buduje dist/timemark-chrome-<wersja>.zip, dist/firefox/ i dist/timemark-firefox-<wersja>.zip
+design/              SVG ikony 16 px (źródło icon-16/32.png); nie trafia do paczki
+```
+
+## Prywatność
+
+Wszystko zostaje lokalnie w przeglądarce (`storage.local`). Rozszerzenie nie ma serwera, nie wysyła danych i nie działa w tle na stronach: skrypt trafia do karty dopiero po kliknięciu, skrócie lub przy wznawianiu.
+
+## Ograniczenia
+
+- Strony przeglądarki (`chrome://`, sklep z rozszerzeniami, `about:`) są niedostępne dla rozszerzeń.
+- Serwisy z DRM (Netflix, Disney+, Max) dają czarny zrzut ekranu, więc zamiast kadru pojawia się obrazek strony albo ikona.
+- Podczas reklamy na YouTube zapis jest wstrzymany, bo czas dotyczyłby reklamy, a nie filmu.
+- Przy transmisjach na żywo zapisuje się sam link.
+
+## Wsparcie
+
+Autor: [xSuri na GitHubie](https://github.com/xSuri)
+
+Timemark jest darmowy. Jeśli ci się przydaje, możesz wesprzeć jego rozwój: [github.com/sponsors/xSuri](https://github.com/sponsors/xSuri)
