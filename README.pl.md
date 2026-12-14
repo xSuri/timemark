@@ -34,9 +34,21 @@ Pojedynczy wpis udostępnisz ikoną łańcucha (**Kopiuj link z czasem**). Linki
 
 Puchar w okienku (i przycisk **Osiągnięcia** w widoku listy) pokazuje 12 osiągnięć z postępem, np. **Pierwszy kadr**, **Kolekcjoner kadrów** (10 zapisów), **Obieżyświat** (5 różnych stron), **Nocny seans** (zapis między północą a czwartą), **Wersja reżyserska** (moment po ponad 2 godzinach nagrania) czy **Szybka ręka** (zapis skrótem). Nowe osiągnięcie pojawia się w powiadomieniu na stronie albo w okienku, a kropka przy pucharze znika po obejrzeniu panelu. Po aktualizacji wtyczki osiągnięcia uzupełniają się z tego, co już jest na liście. Liczniki zostają lokalnie, jak reszta danych.
 
+## Ustawienia
+
+Zębatka w okienku (i **Ustawienia** w widoku listy) otwiera ustawienia:
+
+- **Język:** Auto (język przeglądarki), Polski, English albo Deutsch. Zmiana działa od razu, także w menu kontekstowym i powiadomieniach na stronie.
+- **Powiadomienie na stronie** po zapisie i wznowieniu. Błędy pokazują się zawsze.
+- **Kadr z nagrania.** Po wyłączeniu lista pokazuje obrazek strony.
+- **Przenoś obejrzane:** zapis w ostatnich 5% nagrania przenosi je do obejrzanych.
+- **Osiągnięcia:** ukrywa puchar i powiadomienia; postęp dalej się liczy.
+- **Skróty klawiszowe:** obecne klawisze i przycisk do ustawień skrótów przeglądarki.
+- **Usuń wszystkie momenty:** wymaga drugiego kliknięcia; osiągnięcia zostają.
+
 ## Języki
 
-Interfejs jest po polsku, angielsku i niemiecku. Rozszerzenie bierze język przeglądarki, a w innych językach pokazuje angielski. Teksty są w `extension/_locales/<język>/messages.json`.
+Interfejs jest po polsku, angielsku i niemiecku. Domyślnie rozszerzenie bierze język przeglądarki, a w innych językach pokazuje angielski; w Ustawieniach można wybrać inny. Teksty są w `extension/_locales/<język>/messages.json`.
 
 ## Instalacja
 
@@ -64,7 +76,7 @@ Przy instalacji Firefox pyta o dostęp do stron. Jest potrzebny, żeby odczytać
 extension/
   manifest.json      Manifest V3 dla Chrome (wersję dla Firefoksa tworzy scripts/pack.py)
   background.js      menu kontekstowe, skrót, zapis, wznawianie
-  lib/shared.js      rozpoznawanie nagrań po adresie, adresy z czasem, formatowanie
+  lib/shared.js      rozpoznawanie nagrań po adresie, adresy z czasem, formatowanie, ustawienia, tłumaczenia
   inject/page.js     wstrzykiwany na żądanie: znajduje odtwarzacz, przewija, pokazuje powiadomienie
   popup/             okienko i pełna lista (popup.html?view=page)
   popup/share.js     tekst, Markdown, strona HTML do wysłania i odczyt pliku przy imporcie

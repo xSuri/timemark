@@ -34,9 +34,21 @@ The chain icon on an entry (**Copy link with time**) shares a single recording. 
 
 The trophy in the popup (and the **Achievements** button in the list view) shows 12 achievements with progress, such as **First frame**, **Frame collector** (10 saves), **Globetrotter** (5 different sites), **Midnight screening** (a save between midnight and 4 a.m.), **Director's cut** (a moment more than two hours in) and **Quick draw** (a save with the shortcut). A new achievement shows up in a notification on the page or in the popup, and the dot on the trophy disappears once you open the panel. After an update, achievements are filled in from what is already on the list. Counters stay local, like the rest of the data.
 
+## Settings
+
+The gear in the popup (and **Settings** in the list view) opens the settings:
+
+- **Language:** Auto (the browser language), Polski, English or Deutsch. The change applies at once, also to the context menu and notifications on the page.
+- **Notification on the page** after saving and resuming. Errors always show.
+- **Thumbnail from the video.** Turned off, the list shows the page image instead.
+- **Move finished recordings** to Watched when saved in the last 5%.
+- **Achievements:** hides the trophy and the alerts; progress is still counted.
+- **Keyboard shortcuts:** the current keys and a button that opens the browser's shortcut settings.
+- **Delete all moments:** needs a second click; achievements stay.
+
 ## Languages
 
-The interface is available in English, Polish and German. Timemark follows the browser language and falls back to English. Texts live in `extension/_locales/<language>/messages.json`.
+The interface is available in English, Polish and German. By default Timemark follows the browser language and falls back to English; Settings can pick another one. Texts live in `extension/_locales/<language>/messages.json`.
 
 ## Installation
 
@@ -64,7 +76,7 @@ Firefox asks for access to websites during installation. Timemark needs it to re
 extension/
   manifest.json      Manifest V3 for Chrome (scripts/pack.py creates the Firefox version)
   background.js      context menus, shortcut, saving, resuming
-  lib/shared.js      recognising recordings by address, links with time, formatting, translations
+  lib/shared.js      recognising recordings by address, links with time, formatting, settings, translations
   inject/page.js     injected on demand: finds the player, seeks, shows the notification
   popup/             popup and full list (popup.html?view=page)
   popup/share.js     text, Markdown, the shareable HTML page and reading files on import
