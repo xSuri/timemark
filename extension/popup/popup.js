@@ -32,18 +32,19 @@ const state = {
 /* ---------- Drobne narzędzia DOM ---------- */
 
 const ICONS = {
-  expand: 'M14 4h6v6M20 4l-8 8M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4',
+  expand: ['M14 4h6v6M20 4l-8 8', 'M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4'],
   check: 'M5 12.5l4.5 4.5L19 7.5',
   undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
-  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3',
+  // Tablica: osobne części, które ruszają się po najechaniu (popup.css, sekcja Ikony).
+  trash: ['M4 7h16M9 7V4h6v3', 'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M10 11v6M14 11v6'],
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
   bookmark: 'M7 3.5h10v17l-5-4-5 4z',
   pointer: 'M5 3.5l13.5 6.8-5.8 1.9-1.9 5.8z',
   tab: 'M3 20V8.5h6.5L12 5h9v15z',
   keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7.5 14h9',
-  share: 'M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
+  share: ['M12 15V4M8 8l4-4 4 4', 'M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5'],
   heart: 'M12 20s-7.2-4.4-8.9-8.8C1.9 8 4 4.8 7.3 4.8c1.9 0 3.3 1 4.7 2.8 1.4-1.8 2.8-2.8 4.7-2.8 3.3 0 5.4 3.2 4.2 6.4C19.2 15.6 12 20 12 20z',
-  link: 'M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1',
+  link: ['M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1', 'M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1'],
   copy: 'M9 9h10v11H9zM5 15V5a1 1 0 0 1 1-1h9',
   markdown: 'M3 6h18v12H3zM6.5 15V9l2.5 3 2.5-3v6M16.5 9v6M14.5 13l2 2 2-2',
   download: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14',
@@ -71,19 +72,22 @@ function icon(name) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(SVG_NS, 'path');
-  if (typeof spec === 'string') {
+  svg.dataset.i = name;
+  const filled = typeof spec === 'object' && !Array.isArray(spec);
+  if (filled) {
+    svg.setAttribute('fill', 'currentColor');
+  } else {
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
     svg.setAttribute('stroke-width', '1.8');
     svg.setAttribute('stroke-linecap', 'round');
     svg.setAttribute('stroke-linejoin', 'round');
-    path.setAttribute('d', spec);
-  } else {
-    svg.setAttribute('fill', 'currentColor');
-    path.setAttribute('d', spec.fill);
   }
-  svg.append(path);
+  for (const d of filled ? [spec.fill] : [].concat(spec)) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
   return svg;
 }
 
@@ -231,12 +235,13 @@ function rowFor(e) {
     )
   );
 
-  const openLabel = e.live ? 'Otwórz transmisję' : `Wróć do ${formatTime(e.time)}`;
+  const action = e.live ? 'Otwórz transmisję' : `Wróć do ${formatTime(e.time)}`;
+  const openLabel = `${action}: ${e.title || e.site}`;
   const rowOf = (ev) => ev.currentTarget.closest('.row');
   return h(
     'li',
     { class: 'row', 'data-id': e.id },
-    h('button', { class: 'row-open', type: 'button', title: openLabel, onclick: () => openEntry(e.id) }, thumb, body),
+    h('button', { class: 'row-open', type: 'button', 'aria-label': openLabel, onclick: () => openEntry(e.id) }, thumb, body),
     h(
       'div',
       { class: 'row-actions' },
@@ -896,7 +901,7 @@ function bindKeyboard() {
 }
 
 /** Elementy z efektem najechania (wygląd w popup.css, sekcja Najechanie). */
-const FX = '.icon-btn, .btn-save, .btn-ghost, .snack-undo, .foot-link, .btn-sponsor, .seg button, .ach-pop, .row-open, .share-act';
+const FX = '.btn-save, .btn-ghost, .snack-undo, .foot-link, .btn-sponsor, .seg button, .ach-pop, .page .pill, .row-open, .share-act';
 
 /** Ustawia --gx/--gy (pozycja kursora w px) na elemencie z efektem, najwyżej raz na klatkę. */
 function bindHoverFx() {
@@ -935,8 +940,21 @@ function bindHoverFx() {
   document.addEventListener('scroll', () => x >= 0 && track(document.elementFromPoint(x, y)), { passive: true, capture: true });
 }
 
+/** Ikona rusza się raz po wejściu kursora; klasa schodzi po animacji, więc ruch zawsze dobiega końca. */
+function bindIconFx() {
+  document.addEventListener('pointerover', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('.icon-btn, .foot-link, .btn-sponsor') : null;
+    if (!btn || btn.disabled || btn.contains(e.relatedTarget)) return;
+    const svg = btn.querySelector('svg');
+    if (!svg || svg.classList.contains('ico-go')) return;
+    svg.classList.add('ico-go');
+    setTimeout(() => svg.classList.remove('ico-go'), 800);
+  });
+}
+
 function bindControls() {
   bindHoverFx();
+  bindIconFx();
   $('openPage').append(icon('expand'));
   $('openPage').addEventListener('click', async () => {
     await api.tabs.create({ url: api.runtime.getURL('popup/popup.html?view=page') });

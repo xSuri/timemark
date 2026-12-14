@@ -29,6 +29,7 @@
   --ease-out: cubic-bezier(0.2, 0.9, 0.25, 1);
   --fx-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --fx-ease-fill: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Promień koła i światła po najechaniu (sekcja Najechanie na końcu pliku). */
@@ -165,6 +166,14 @@ body.ach-open:not(.page) {
   background-color: transparent;
   color: var(--mute);
   cursor: pointer;
+  transition:
+    color 0.3s var(--fx-ease),
+    border-color 0.3s var(--fx-ease),
+    transform 0.14s var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
 }
 
 /* W nagłówku przyciski leżą na świetle projektora: ciemna płytka i obrys, żeby było je widać. */
@@ -697,6 +706,7 @@ body.page .ach-btn.has-new::after {
   height: 100%;
   display: block;
   object-fit: cover;
+  transition: transform 0.6s var(--fx-ease);
 }
 
 .thumb-ph {
@@ -713,43 +723,85 @@ body.page .ach-btn.has-new::after {
   object-fit: contain;
 }
 
-/* Po najechaniu kadr pokazuje, że kliknięcie wznawia nagranie. */
+/* Wznowienie: kadr lekko się przybliża, krążek startu wskakuje ze sprężyną,
+   trójkąt wjeżdża na miejsce, a wokół krążka raz rozchodzi się pierścień. */
 .thumb-play {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(4, 12, 14, 0.42);
+  background: radial-gradient(closest-side, rgba(4, 12, 14, 0.15), rgba(4, 12, 14, 0.55));
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity 0.25s var(--fx-ease);
 }
 
 .thumb-play > span {
-  width: 30px;
-  height: 30px;
+  position: relative;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: var(--amber-grad);
   color: var(--amber-ink);
-  transform: scale(0.85);
-  transition: transform 0.18s var(--ease-out);
+  transform: scale(0.4);
+  transition: transform 0.45s var(--spring);
+}
+
+.thumb-play > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--amber-hi);
+  border-radius: 50%;
+  opacity: 0;
 }
 
 .thumb-play svg {
   width: 13px;
   height: 13px;
   margin-left: 2px;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    transform 0.4s var(--fx-ease) 0.08s,
+    opacity 0.2s ease 0.08s;
 }
 
-.row-open:hover .thumb-play,
-.row-open:focus-visible .thumb-play {
+.row-open:hover .thumb > img {
+  transform: scale(1.06);
+}
+
+.row-open:is(:hover, :focus-visible) .thumb-play {
   opacity: 1;
 }
 
-.row-open:hover .thumb-play > span,
-.row-open:focus-visible .thumb-play > span {
+.row-open:is(:hover, :focus-visible) .thumb-play > span {
   transform: none;
+}
+
+.row-open:is(:hover, :focus-visible) .thumb-play svg {
+  opacity: 1;
+  transform: none;
+}
+
+.row-open:is(:hover, :focus-visible) .thumb-play > span::after {
+  animation: ring 0.9s var(--fx-ease) 0.15s;
+}
+
+.row-open:active .thumb-play > span {
+  transform: scale(0.88);
+  transition-duration: 0.14s;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
 }
 
 .thumb-track {
@@ -801,6 +853,11 @@ body.page .ach-btn.has-new::after {
   font-stretch: semi-condensed;
   line-height: 1;
   color: var(--warm);
+  transition: color 0.3s var(--fx-ease);
+}
+
+.row-open:is(:hover, :focus-visible) .tc {
+  color: var(--amber-hi);
 }
 
 .row-tc .tc-of {
@@ -871,9 +928,9 @@ body.page .ach-btn.has-new::after {
   right: 10px;
   display: flex;
   gap: 2px;
-  padding: 2px;
+  padding: 1px;
   border: 1px solid var(--line-2);
-  border-radius: 11px;
+  border-radius: 10px;
   background: rgb(11, 29, 34);
   opacity: 0;
   transition: opacity 0.14s;
@@ -890,8 +947,8 @@ body.page .ach-btn.has-new::after {
 }
 
 .row-actions .icon-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 
 
@@ -1695,14 +1752,14 @@ body.page .ach-pop {
    obrys i napis przechodzą w akcent. Wiersz listy: miękkie światło idzie za kursorem.
    Pozycję kursora (--gx, --gy) ustawia popup.js na elementach z listy FX. */
 
-.icon-btn,
 .btn-save,
 .btn-ghost,
 .snack-undo,
 .foot-link,
 .btn-sponsor,
 .seg button,
-.ach-pop {
+.ach-pop,
+body.page .pill {
   --fx-c: rgba(170, 225, 225, 0.12);
   --fx-to: 14rem;
   --fx-layer: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), var(--fx-c) calc(var(--fx-fill) - 1px), transparent var(--fx-fill));
@@ -1713,14 +1770,6 @@ body.page .ach-pop {
     border-color 0.3s var(--fx-ease),
     background-color 0.3s var(--fx-ease),
     --fx-fill 0.65s var(--fx-ease-fill);
-}
-
-.icon-btn {
-  --fx-to: 6.5rem;
-}
-
-.icon-btn.is-danger {
-  --fx-c: rgba(255, 141, 114, 0.18);
 }
 
 .btn-ghost,
@@ -1771,22 +1820,28 @@ body.page .ach-pop {
   transition: background-color 0.3s var(--fx-ease), --fx-glow 0.52s var(--fx-ease);
 }
 
-:is(.icon-btn, .btn-save, .btn-ghost, .snack-undo, .foot-link, .btn-sponsor, .seg button, .ach-pop):focus-visible {
+:is(.btn-save, .btn-ghost, .snack-undo, .foot-link, .btn-sponsor, .seg button, .ach-pop, body.page .pill):focus-visible {
   --fx-fill: var(--fx-to);
 }
 
 @media (hover: hover) {
-  :is(.icon-btn, .btn-save, .btn-ghost, .snack-undo, .foot-link, .btn-sponsor, .seg button, .ach-pop):hover:not(:disabled) {
+  :is(.btn-save, .btn-ghost, .snack-undo, .foot-link, .btn-sponsor, .seg button, .ach-pop, body.page .pill):hover:not(:disabled) {
     --fx-fill: var(--fx-to);
   }
 
   .icon-btn:hover {
-    border-color: rgba(255, 182, 39, 0.4);
+    color: var(--amber-hi);
+  }
+
+  .top .icon-btn:hover {
+    border-color: rgba(255, 182, 39, 0.45);
+  }
+
+  body.page .pill:hover {
     color: var(--ink);
   }
 
   .icon-btn.is-danger:hover {
-    border-color: rgba(255, 141, 114, 0.45);
     color: var(--danger);
   }
 
@@ -1823,6 +1878,148 @@ body.page .ach-pop {
   .share-act:hover:not(:disabled) .share-ico {
     border-color: rgba(255, 182, 39, 0.45);
     color: var(--amber);
+  }
+}
+
+/* ---------- Ikony: krótki ruch po najechaniu ----------
+   Klasę .ico-go dodaje popup.js na czas jednej animacji, więc ruch zawsze kończy się w spoczynku.
+   Każda ikona rusza się po swojemu; części ikon to osobne ścieżki (ICONS w popup.js). */
+
+.ico-go > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* łańcuch: ogniwa rozchodzą się i wskakują z powrotem */
+.ico-go[data-i="link"] > :first-child {
+  animation: link-a 0.55s var(--spring);
+}
+
+.ico-go[data-i="link"] > :last-child {
+  animation: link-b 0.55s var(--spring);
+}
+
+@keyframes link-a {
+  40% {
+    transform: translate(2px, -2px);
+  }
+}
+
+@keyframes link-b {
+  40% {
+    transform: translate(-2px, 2px);
+  }
+}
+
+/* ptaszek rysuje się od nowa */
+.ico-go[data-i="check"] > * {
+  stroke-dasharray: 20;
+  animation: draw 0.5s var(--fx-ease);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 20;
+  }
+}
+
+/* kosz: pokrywa uchyla się na zawiasie */
+.ico-go[data-i="trash"] > :first-child {
+  transform-origin: 100% 100%;
+  animation: lid 0.6s var(--spring);
+}
+
+@keyframes lid {
+  40% {
+    transform: translateY(-1px) rotate(14deg);
+  }
+}
+
+/* strzałki: wylatują i wracają z drugiej strony */
+.ico-go[data-i="share"] > :first-child {
+  animation: fly-up 0.6s var(--fx-ease);
+}
+
+.ico-go[data-i="expand"] > :first-child {
+  animation: fly-out 0.6s var(--fx-ease);
+}
+
+@keyframes fly-up {
+  45% {
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+  46% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+
+@keyframes fly-out {
+  45% {
+    opacity: 0;
+    transform: translate(7px, -7px);
+  }
+  46% {
+    opacity: 0;
+    transform: translate(-5px, 5px);
+  }
+}
+
+/* cofnięcie do oglądanych: skręt w lewo */
+.ico-go[data-i="undo"] {
+  animation: turn-back 0.55s var(--spring);
+}
+
+@keyframes turn-back {
+  40% {
+    transform: translateX(-2px) rotate(-18deg);
+  }
+}
+
+/* puchar kołysze się jak zawieszony medal */
+.ico-go[data-i="trophy"] {
+  transform-origin: 50% 90%;
+  animation: swing 0.75s var(--fx-ease);
+}
+
+@keyframes swing {
+  20% {
+    transform: rotate(-13deg);
+  }
+  45% {
+    transform: rotate(9deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+
+/* zamknięcie: ćwierć obrotu (krzyżyk po obrocie wygląda tak samo, więc nie skacze) */
+.ico-go[data-i="close"] {
+  animation: quarter 0.45s var(--fx-ease);
+}
+
+@keyframes quarter {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+
+/* serce bije dwa razy */
+.ico-go:is([data-i="heart"], [data-i="heartFill"]) {
+  animation: beat 0.7s ease-out;
+}
+
+@keyframes beat {
+  25% {
+    transform: scale(1.25);
+  }
+  45% {
+    transform: scale(0.95);
+  }
+  65% {
+    transform: scale(1.12);
   }
 }
 
