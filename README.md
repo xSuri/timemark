@@ -84,3 +84,7 @@ Wszystko zostaje lokalnie w przeglądarce (`storage.local`). Rozszerzenie nie ma
 Autor: [xSuri na GitHubie](https://github.com/xSuri)
 
 Timemark jest darmowy. Jeśli ci się przydaje, możesz wesprzeć jego rozwój: [github.com/sponsors/xSuri](https://github.com/sponsors/xSuri)
+
+## Licencja
+
+MIT, szczegóły w pliku [LICENSE](LICENSE).
