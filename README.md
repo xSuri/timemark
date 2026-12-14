@@ -96,11 +96,13 @@ Everything stays in your browser (`storage.local`). Timemark has no server, send
 - Saving is paused during YouTube ads, since the time would belong to the ad rather than the video.
 - For live streams only the link is saved.
 
-## Support
+## ☕ Support My Work
+
+If my open-source tools, full-stack templates, or security write-ups saved you time or helped you learn something new, consider sponsoring my work on GitHub:
+
+[![Sponsor xSuri](https://img.shields.io/badge/Sponsor-%40xSuri-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/xSuri)
 
 Author: [xSuri on GitHub](https://github.com/xSuri)
-
-Timemark is free. If it helps you, you can support its development: [github.com/sponsors/xSuri](https://github.com/sponsors/xSuri)
 
 ## License
 
