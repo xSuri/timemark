@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    name: Test, build and lint
+  build:
+    name: Test and build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -25,10 +25,24 @@ jobs:
         run: node --test "tests/*.test.mjs"
       - name: Build packages
         run: python3 scripts/pack.py
-      - name: Lint the Firefox package
-        run: npx --yes web-ext@10.10.0 lint --source-dir dist/firefox --no-config-discovery
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages
           path: dist/*.zip
           if-no-files-found: error
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Build packages
+        run: python3 scripts/pack.py
+      - name: Lint the Firefox package
+        run: npx --yes web-ext@10.10.0 lint --source-dir dist/firefox --no-config-discovery
