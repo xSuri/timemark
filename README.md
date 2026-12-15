@@ -1,5 +1,7 @@
 # Timemark
 
+[![CI](https://github.com/xSuri/timemark/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xSuri/timemark/actions/workflows/ci.yml)
+
 **English** | [Polski](README.pl.md)
 
 A Chrome and Firefox extension that saves the moment you stopped watching: the page address, the minute you are at, a thumbnail from that spot and the title. It works on any page with a `<video>` or `<audio>` element (YouTube, Vimeo, Twitch, CDA, streaming services, podcasts, embedded players).
