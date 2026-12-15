@@ -6,6 +6,8 @@
 
 A Chrome and Firefox extension that saves the moment you stopped watching: the page address, the minute you are at, a thumbnail from that spot and the title. It works on any page with a `<video>` or `<audio>` element (YouTube, Vimeo, Twitch, CDA, streaming services, podcasts, embedded players).
 
+![Timemark popup: the live playback time, a progress bar and the Update moment button with the Alt+Shift+S shortcut](docs/images/save-moment-en.webp)
+
 ## Saving a moment
 
 - **Toolbar icon:** the **Save moment** button (the popup shows the live playback time of the current tab).
@@ -31,6 +33,8 @@ The **Share** button (in the popup and in the list view) lets you pick recording
 - **Import a list from a file:** loads such a page into Timemark (from a friend or another computer). Recordings you already have stay as they are.
 
 The chain icon on an entry (**Copy link with time**) shares a single recording. Links to YouTube, Vimeo, Twitch, Dailymotion and Netflix open at the saved moment. For other sites the link gets the time added as a note, e.g. (from 12:34).
+
+![The Share list panel next to the Achievements panel with 5 of 12 unlocked](docs/images/share-achievements-en.webp)
 
 ## Achievements
 
@@ -84,6 +88,7 @@ extension/
   icons/             48/128 icon from artwork, 16/32 drawn by hand (icon.svg) to stay sharp in the toolbar
   assets/            projector light background and the empty list illustration (WebP)
 scripts/pack.py      builds dist/timemark-chrome-<version>.zip, dist/firefox/ and dist/timemark-firefox-<version>.zip
+docs/images/         pictures used in the README files; not part of the package
 design/              16 px icon SVG (source of icon-16/32.png); not part of the package
 ```
 
