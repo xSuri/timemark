@@ -6,6 +6,8 @@
 
 Rozszerzenie do Chrome i Firefoksa, które zapisuje moment oglądania nagrania: adres strony, minutę, na której jesteś, kadr z tego miejsca i tytuł. Działa na każdej stronie z elementem `<video>` lub `<audio>` (YouTube, Vimeo, Twitch, CDA, serwisy VOD, podcasty, osadzone odtwarzacze).
 
+![Okienko Timemark: czas nagrania na żywo, pasek postępu i przycisk zapisu ze skrótem Alt+Shift+S](docs/images/save-moment-pl.webp)
+
 ## Jak zapisać moment
 
 - **Ikona na pasku:** przycisk **Zapisz moment** (okienko pokazuje na żywo czas nagrania z bieżącej karty).
@@ -31,6 +33,8 @@ Przycisk **Udostępnij** (w okienku i w widoku listy) pozwala wybrać nagrania w
 - **Importuj listę z pliku:** wczytuje taką stronę w Timemark (np. od znajomego albo z drugiego komputera). Nagrania, które już masz, zostają bez zmian.
 
 Pojedynczy wpis udostępnisz ikoną łańcucha (**Kopiuj link z czasem**). Linki do YouTube, Vimeo, Twitcha, Dailymotion i Netfliksa otwierają nagranie od zapisanej chwili, a przy innych stronach link dostaje dopisek z czasem, np. (od 12:34).
+
+![Panel udostępniania listy obok panelu osiągnięć, odblokowane 5 z 12](docs/images/share-achievements-pl.webp)
 
 ## Osiągnięcia
 
@@ -84,6 +88,7 @@ extension/
   icons/             ikona 48/128 z grafiki, 16/32 rysowane ręcznie (icon.svg) dla czytelności na pasku
   assets/            tło ze światłem projektora i ilustracja pustej listy (WebP)
 scripts/pack.py      buduje dist/timemark-chrome-<wersja>.zip, dist/firefox/ i dist/timemark-firefox-<wersja>.zip
+docs/images/         obrazki do plików README; nie trafiają do paczki
 design/              SVG ikony 16 px (źródło icon-16/32.png); nie trafia do paczki
 ```
 
