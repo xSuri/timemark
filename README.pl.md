@@ -1,10 +1,13 @@
 # Timemark
 
+[![Firefox Add-ons](https://img.shields.io/amo/v/timemark-moments?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white&color=ff7139)](https://addons.mozilla.org/firefox/addon/timemark-moments/)
 [![CI](https://github.com/xSuri/timemark/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xSuri/timemark/actions/workflows/ci.yml)
 
 [English](README.md) | **Polski**
 
 Rozszerzenie do Chrome i Firefoksa, które zapisuje moment oglądania nagrania: adres strony, minutę, na której jesteś, kadr z tego miejsca i tytuł. Działa na każdej stronie z elementem `<video>` lub `<audio>` (YouTube, Vimeo, Twitch, CDA, serwisy VOD, podcasty, osadzone odtwarzacze).
+
+**[Zainstaluj w Firefoksie](https://addons.mozilla.org/firefox/addon/timemark-moments/)** albo [wczytaj w Chrome, Edge, Brave i Operze](#chrome--edge--brave--opera).
 
 ![Okienko Timemark: czas nagrania na żywo, pasek postępu i przycisk zapisu ze skrótem Alt+Shift+S](docs/images/save-moment-pl.webp)
 

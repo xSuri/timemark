@@ -1,10 +1,13 @@
 # Timemark
 
+[![Firefox Add-ons](https://img.shields.io/amo/v/timemark-moments?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white&color=ff7139)](https://addons.mozilla.org/firefox/addon/timemark-moments/)
 [![CI](https://github.com/xSuri/timemark/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xSuri/timemark/actions/workflows/ci.yml)
 
 **English** | [Polski](README.pl.md)
 
 A Chrome and Firefox extension that saves the moment you stopped watching: the page address, the minute you are at, a thumbnail from that spot and the title. It works on any page with a `<video>` or `<audio>` element (YouTube, Vimeo, Twitch, CDA, streaming services, podcasts, embedded players).
+
+**[Install for Firefox](https://addons.mozilla.org/firefox/addon/timemark-moments/)** or [load it in Chrome, Edge, Brave and Opera](#chrome--edge--brave--opera).
 
 ![Timemark popup: the live playback time, a progress bar and the Update moment button with the Alt+Shift+S shortcut](docs/images/save-moment-en.webp)
 
